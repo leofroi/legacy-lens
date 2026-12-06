@@ -1,7 +1,9 @@
 """Application settings, loaded from environment variables (and `.env` in development)."""
 
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +18,31 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://legacylens:legacylens@localhost:5433/legacylens"
     max_unit_tokens: int = 1500
     """Units above this estimated size are split into overlapping parts (DESIGN.md §4.2)."""
+
+    # Fixed-window chunking, the baseline of evaluation config A (DESIGN.md §8.3).
+    window_tokens: int = 800
+    window_overlap_tokens: int = 100
+
+    # Embeddings (Voyage AI). The vector size is fixed by the migration: see EMBEDDING_DIMENSIONS.
+    voyage_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("VOYAGE_API_KEY", "LEGACYLENS_VOYAGE_API_KEY")
+    )
+    embedding_model: str = "voyage-code-3"
+    embedding_price_per_mtok: float = 0.18
+
+    # LLM (Anthropic). Without a key the SDK falls back to an `ant auth login` profile.
+    anthropic_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("ANTHROPIC_API_KEY", "LEGACYLENS_ANTHROPIC_API_KEY"),
+    )
+    llm_model: str = "claude-haiku-5-5"
+    llm_effort: Literal["low", "medium", "high"] = "low"
+    llm_max_tokens: int = 4096
+    """Includes thinking tokens, so it is not the answer length."""
+    llm_input_price_per_mtok: float = 0.10
+    llm_output_price_per_mtok: float = 0.50
+
+    retrieval_k: int = 8
 
 
 @lru_cache
