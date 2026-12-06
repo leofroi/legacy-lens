@@ -8,11 +8,11 @@ Regla de oro: **medir antes de optimizar**. La evaluación (etapa 3) va antes qu
 ## Etapa 0 — Preparación
 - [x] Verificar que Docker Desktop funcione en Windows (requiere virtualización activa en BIOS/UEFI y WSL2). Probar `docker run hello-world`.
 - [x] Elegir el repo de ejemplo según los criterios de DESIGN.md §11 y anotar su licencia. (Snitz Forums + vb6-inventory-parfum, ambos GPL-2.0)
-- [ ] Crear el repo en GitHub (privado hasta la etapa 9).
+- [x] Crear el repo en GitHub (privado hasta la etapa 9).
 - [x] Esqueleto: `pyproject.toml`, estructura `src/legacylens/`, `tests/`, `.env.example`, `.gitignore`.
 - [x] `docker-compose.yml` con Postgres 16 + pgvector. Alembic con la migración inicial (extensiones `vector` y `pg_trgm`).
 - [x] FastAPI con `/health` que verifique la conexión a la base.
-- [ ] GitHub Actions: ruff + pytest. (workflow escrito; falta verlo pasar después del primer push)
+- [x] GitHub Actions: ruff + pytest.
 
 **Listo cuando:** `docker compose up` levanta la base, `/health` responde OK y CI pasa.
 
