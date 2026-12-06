@@ -134,7 +134,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE TABLE repositories (
   id           SERIAL PRIMARY KEY,
-  name         TEXT NOT NULL,
+  name         TEXT NOT NULL UNIQUE,
   source_path  TEXT NOT NULL,
   indexed_at   TIMESTAMPTZ
 );
@@ -156,6 +156,7 @@ CREATE TABLE code_units (
   signature     TEXT,
   start_line    INT NOT NULL,
   end_line      INT NOT NULL,
+  part          INT,                   -- 1..n si la unidad se partió por tamaño
   content       TEXT NOT NULL,         -- ya enmascarado
   context_summary TEXT,                -- resumen contextual (LLM)
   search_text   TEXT NOT NULL,         -- nombre + identificadores separados (camelCase/snake) + comentarios
@@ -173,7 +174,8 @@ CREATE TABLE edges (
   dst_unit   INT REFERENCES code_units(id) ON DELETE CASCADE,  -- NULL si el destino es una tabla
   dst_table  TEXT,
   edge_type  TEXT NOT NULL,             -- calls | includes | reads_table | writes_table
-  confidence REAL DEFAULT 1.0
+  confidence REAL NOT NULL DEFAULT 1.0,
+  CHECK ((dst_unit IS NULL) <> (dst_table IS NULL))
 );
 
 CREATE TABLE query_logs (

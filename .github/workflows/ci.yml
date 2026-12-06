@@ -47,3 +47,8 @@ jobs:
 
       - name: Tests
         run: uv run pytest
+
+      - name: Models match migrations
+        run: uv run alembic check
+        env:
+          LEGACYLENS_DATABASE_URL: ${{ env.LEGACYLENS_TEST_DATABASE_URL }}

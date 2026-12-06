@@ -6,6 +6,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from legacylens.config import get_settings
+from legacylens.db import models  # noqa: F401  (registers the tables on Base.metadata)
 from legacylens.db.base import Base
 
 config = context.config
