@@ -4,7 +4,7 @@ from pathlib import Path
 
 from legacylens.parsing.files import parse_file
 from legacylens.parsing.models import CodeUnit, Language, UnitKind
-from legacylens.parsing.units import split_large_unit
+from legacylens.parsing.units import line_windows, split_large_unit
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -173,3 +173,22 @@ def test_small_unit_is_not_split() -> None:
     unit = CodeUnit(UnitKind.PROCEDURE, "Small", 1, 3, "Sub Small()\nEnd Sub")
 
     assert split_large_unit(unit, max_tokens=500, overlap_tokens=50) == [unit]
+
+
+def test_line_windows_cover_every_line_with_overlap() -> None:
+    lines = [f"line {i:03}" for i in range(100)]  # 8 chars each, about 2 tokens
+
+    windows = line_windows(lines, max_tokens=50, overlap_tokens=10)
+
+    assert windows[0][0] == 0
+    assert windows[-1][1] == 99
+    for (_, previous_last), (first, _) in zip(windows, windows[1:], strict=False):
+        assert first <= previous_last  # overlaps the previous window
+        assert first > 0
+    assert all(len("\n".join(lines[a : b + 1])) <= 50 * 4 for a, b in windows)
+
+
+def test_a_line_longer_than_the_window_is_a_window_of_its_own() -> None:
+    lines = ["short", "x" * 1000, "short"]
+
+    assert line_windows(lines, max_tokens=50, overlap_tokens=10) == [(0, 0), (1, 1), (2, 2)]

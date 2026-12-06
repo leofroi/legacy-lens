@@ -9,7 +9,7 @@ from legacylens.parsing.vbscript import LogicalLine, ProcedureSpan, logical_line
 DEFAULT_MAX_TOKENS = 1500
 DEFAULT_OVERLAP_TOKENS = 150
 CHARS_PER_TOKEN = 4
-"""Rough estimate until the embedding provider (and its tokenizer) is chosen in stage 2."""
+"""Rough estimate used to size chunks. Billed token counts come from the providers."""
 
 MAX_GAP_LINES = 10
 """Top-level code separated by more non-code lines than this starts a new asp_block."""
@@ -126,32 +126,40 @@ def split_large_unit(
         return [unit]
 
     lines = unit.content.split("\n")
+    return [
+        CodeUnit(
+            kind=unit.kind,
+            name=unit.name,
+            start_line=unit.start_line + first,
+            end_line=unit.start_line + last,
+            content="\n".join(lines[first : last + 1]),
+            signature=unit.signature,
+            part=number,
+        )
+        for number, (first, last) in enumerate(line_windows(lines, max_tokens, overlap_tokens), 1)
+    ]
+
+
+def line_windows(lines: list[str], max_tokens: int, overlap_tokens: int) -> list[tuple[int, int]]:
+    """Cover `lines` with windows of whole lines (0-based, inclusive) of at most `max_tokens`
+    estimated tokens, overlapping by about `overlap_tokens`. A single longer line is a window
+    of its own. Also used for the fixed-window chunking of evaluation config A."""
     max_chars = max_tokens * CHARS_PER_TOKEN
     overlap_chars = overlap_tokens * CHARS_PER_TOKEN
-    parts: list[CodeUnit] = []
+    windows: list[tuple[int, int]] = []
     first = 0
     while first < len(lines):
         last, size = first, len(lines[first])
         while last + 1 < len(lines) and size + 1 + len(lines[last + 1]) <= max_chars:
             last += 1
             size += 1 + len(lines[last])
-        parts.append(
-            CodeUnit(
-                kind=unit.kind,
-                name=unit.name,
-                start_line=unit.start_line + first,
-                end_line=unit.start_line + last,
-                content="\n".join(lines[first : last + 1]),
-                signature=unit.signature,
-                part=len(parts) + 1,
-            )
-        )
+        windows.append((first, last))
         if last == len(lines) - 1:
             break
-        # Step back over the last lines of this part to overlap, but always move forward.
+        # Step back over the last lines of this window to overlap, but always move forward.
         next_first, overlap = last + 1, 0
         while next_first - 1 > first + 1 and overlap + len(lines[next_first - 1]) <= overlap_chars:
             next_first -= 1
             overlap += len(lines[next_first]) + 1
         first = next_first
-    return parts
+    return windows

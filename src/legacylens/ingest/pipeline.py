@@ -15,12 +15,15 @@ from pathlib import Path
 from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session
 
-from legacylens.db.models import CodeUnitRow, EdgeRow, Repository, SourceFile
+from legacylens.db.models import CodeUnitRow, EdgeRow, Repository, SourceFile, WindowChunkRow
 from legacylens.ingest.masking import mask_secrets
 from legacylens.parsing.files import SUPPORTED_EXTENSIONS, parse_file
 from legacylens.parsing.graph import build_graph
 from legacylens.parsing.models import CodeUnit, Edge, ParsedFile, UnitRef
-from legacylens.parsing.units import DEFAULT_MAX_TOKENS
+from legacylens.parsing.units import DEFAULT_MAX_TOKENS, line_windows
+
+DEFAULT_WINDOW_TOKENS = 800
+DEFAULT_WINDOW_OVERLAP_TOKENS = 100
 
 _ENCODINGS = ("utf-8", "cp1252", "latin-1")
 """Legacy code is often Windows-1252; latin-1 never fails, so it is the last resort."""
@@ -35,6 +38,8 @@ class IngestReport:
     """Files whose units were (re)written."""
     files_unchanged: int = 0
     files_removed: int = 0
+    windows_written: int = 0
+    """Fixed-size windows (evaluation config A) rebuilt in this run."""
     skipped: Counter[str] = field(default_factory=Counter)
     """Unsupported files by extension."""
     units_by_kind: Counter[str] = field(default_factory=Counter)
@@ -62,6 +67,8 @@ def ingest_repository(
     root: Path,
     name: str | None = None,
     max_tokens: int = DEFAULT_MAX_TOKENS,
+    window_tokens: int = DEFAULT_WINDOW_TOKENS,
+    window_overlap_tokens: int = DEFAULT_WINDOW_OVERLAP_TOKENS,
 ) -> IngestReport:
     """Index `root` into the database. The caller owns the transaction (commit/rollback)."""
     started = time.perf_counter()
@@ -82,15 +89,28 @@ def ingest_repository(
         f.path: f for f in session.scalars(select(SourceFile).where(SourceFile.repo_id == repo.id))
     }
 
+    with_windows = set(
+        session.scalars(
+            select(WindowChunkRow.file_id)
+            .join(WindowChunkRow.file)
+            .where(SourceFile.repo_id == repo.id)
+            .distinct()
+        )
+    )
+
     unit_ids: dict[UnitRef, int] = {}
     for parsed_file in graph.files:
+        previous = stored.get(parsed_file.path)
+        file_changed = previous is None or previous.content_hash != file_hashes[parsed_file.path]
         prepared = [_prepare(unit, report) for unit in parsed_file.units]
         for unit in parsed_file.units:
             report.units_by_kind[unit.kind.value] += 1
-        ids = _store_file(
-            session, repo, stored.get(parsed_file.path), parsed_file, file_hashes, prepared, report
-        )
+        row, ids = _store_file(session, repo, previous, parsed_file, file_hashes, prepared, report)
         unit_ids.update({UnitRef(parsed_file.path, i): unit_id for i, unit_id in enumerate(ids)})
+        if file_changed or row.id not in with_windows:
+            report.windows_written += _store_windows(
+                session, row, parsed_file, window_tokens, window_overlap_tokens
+            )
 
     for path, row in stored.items():
         if path not in sources:
@@ -158,8 +178,9 @@ def _store_file(
     file_hashes: dict[str, str],
     prepared: list[_PreparedUnit],
     report: IngestReport,
-) -> list[int]:
-    """Write one file's units if they changed; return unit ids in ParsedFile.units order."""
+) -> tuple[SourceFile, list[int]]:
+    """Write one file's units if they changed; return the file row and the unit ids in
+    ParsedFile.units order."""
     file_hash = file_hashes[parsed.path]
     if row is None:
         row = SourceFile(
@@ -188,8 +209,9 @@ def _store_file(
             if unit_row.content_hash != unit.content_hash:
                 unit_row.content = unit.content
                 unit_row.content_hash = unit.content_hash
+                unit_row.embedding = None  # stale: re-embedded (or served from the cache)
         report.files_unchanged += 1
-        return [u.id for u in existing]
+        return row, [u.id for u in existing]
 
     session.execute(delete(CodeUnitRow).where(CodeUnitRow.file_id == row.id))
     row.content_hash = file_hash
@@ -211,7 +233,36 @@ def _store_file(
     session.add_all(new_rows)
     session.flush()
     report.files_parsed += 1
-    return [u.id for u in new_rows]
+    return row, [u.id for u in new_rows]
+
+
+def _store_windows(
+    session: Session,
+    row: SourceFile,
+    parsed: ParsedFile,
+    window_tokens: int,
+    overlap_tokens: int,
+) -> int:
+    """Replace the file's fixed-size windows and return how many were written. Masking keeps
+    line numbers, so the whole file is masked once and then cut by lines."""
+    session.execute(delete(WindowChunkRow).where(WindowChunkRow.file_id == row.id))
+    lines = mask_secrets("\n".join(parsed.lines)).text.split("\n")
+    windows = []
+    for first, last in line_windows(lines, window_tokens, overlap_tokens):
+        content = "\n".join(lines[first : last + 1])
+        if not content.strip():
+            continue
+        windows.append(
+            WindowChunkRow(
+                file_id=row.id,
+                start_line=first + 1,
+                end_line=last + 1,
+                content=content,
+                content_hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
+            )
+        )
+    session.add_all(windows)
+    return len(windows)
 
 
 def _row_key(row: CodeUnitRow) -> UnitKey:

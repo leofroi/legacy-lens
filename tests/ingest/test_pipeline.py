@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from legacylens.db.models import CodeUnitRow, EdgeRow, Repository, SourceFile
+from legacylens.db.models import CodeUnitRow, EdgeRow, Repository, SourceFile, WindowChunkRow
 from legacylens.ingest.pipeline import ingest_repository
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -45,6 +45,7 @@ def test_first_ingest_stores_files_units_and_edges(db_session: Session, repo_dir
         "writes_table": 4,
     }
     assert report.unresolved_includes == [("admin/report.asp", 2, "../missing.asp")]
+    assert report.windows_written == 5  # small files: one window each
     assert db_session.scalar(select(func.count()).select_from(SourceFile)) == 5
     assert db_session.scalar(select(func.count()).select_from(EdgeRow)) == 13
 
@@ -73,6 +74,7 @@ def test_reingest_without_changes_keeps_unit_ids(db_session: Session, repo_dir: 
 
     assert report.files_parsed == 0
     assert report.files_unchanged == 5
+    assert report.windows_written == 0
     assert unit_ids(db_session) == before
     assert db_session.scalar(select(func.count()).select_from(EdgeRow)) == 13
 
@@ -100,6 +102,25 @@ def test_changed_file_is_rewritten_and_edges_are_rebuilt(
         != before[("admin/report.asp", "page_block_1", None)]
     )
     assert report.edges_by_type["calls"] == 4
+    assert report.windows_written == 1
+
+
+def test_windows_are_masked_and_point_to_the_original_lines(
+    db_session: Session, repo_dir: Path
+) -> None:
+    ingest_repository(db_session, repo_dir, window_tokens=30, window_overlap_tokens=5)
+
+    rows = db_session.execute(
+        select(SourceFile.path, WindowChunkRow)
+        .join(WindowChunkRow.file)
+        .order_by(WindowChunkRow.id)
+    ).all()
+    assert len(rows) > 5  # the larger fixtures need several windows
+    assert not any("Sup3rS3cret" in window.content for _, window in rows)
+    for path, window in rows:
+        lines = (repo_dir / path).read_text("utf-8").split("\n")
+        expected = "\n".join(lines[window.start_line - 1 : window.end_line])
+        assert window.content == expected or "***REDACTED***" in window.content
 
 
 def test_deleted_file_is_removed(db_session: Session, repo_dir: Path) -> None:
