@@ -6,6 +6,9 @@ from typing import Literal
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+EMBEDDING_DIMENSIONS = 1024
+"""Size of every stored vector. Fixed by migration 0003: changing it needs a new migration."""
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
