@@ -48,9 +48,14 @@ class LogicalLine:
         begin = 0
         for i, char in enumerate(self.code + ":"):
             if char == ":":
-                result.append((self.code[begin:i].strip(), self.without_comment[begin:i].strip()))
+                segment = self.code[begin:i]
+                # Trim both texts by the same amount so character positions keep matching.
+                left = begin + len(segment) - len(segment.lstrip())
+                right = begin + len(segment.rstrip())
+                if right > left:
+                    result.append((self.code[left:right], self.without_comment[left:right]))
                 begin = i + 1
-        return [pair for pair in result if pair[0]]
+        return result
 
 
 @dataclass(frozen=True)

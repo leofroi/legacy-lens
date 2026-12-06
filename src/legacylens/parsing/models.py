@@ -18,6 +18,29 @@ class UnitKind(StrEnum):
     FORM_EVENT = "form_event"
 
 
+class EdgeType(StrEnum):
+    CALLS = "calls"
+    INCLUDES = "includes"
+    READS_TABLE = "reads_table"
+    WRITES_TABLE = "writes_table"
+
+
+@dataclass(frozen=True)
+class UnitRef:
+    path: str
+    index: int
+    """Position in ParsedFile.units."""
+
+
+@dataclass(frozen=True)
+class Edge:
+    src: UnitRef
+    edge_type: EdgeType
+    dst: UnitRef | None = None
+    dst_table: str | None = None
+    confidence: float = 1.0
+
+
 @dataclass(frozen=True)
 class CodeUnit:
     kind: UnitKind
