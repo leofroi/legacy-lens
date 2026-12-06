@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from legacylens.db.models import CodeUnitRow, EdgeRow, Repository, SourceFile
+from legacylens.db.models import CodeUnitRow, EdgeRow, Repository, SourceFile, WindowChunkRow
 
 
 def make_unit(name: str, line: int = 1) -> CodeUnitRow:
@@ -87,3 +87,46 @@ def test_edge_needs_exactly_one_destination(
     )
     with pytest.raises(IntegrityError):
         db_session.flush()
+
+
+def test_vectors_round_trip_and_order_by_cosine_distance(db_session: Session) -> None:
+    near, far = make_unit("Near"), make_unit("Far", 5)
+    near.embedding = [1.0, 0.0] + [0.0] * 1022
+    far.embedding = [0.0, 1.0] + [0.0] * 1022
+    repo = Repository(
+        name="vectors",
+        source_path="/tmp/vectors",
+        files=[
+            SourceFile(path="a.asp", language="vbscript_asp", content_hash="h", units=[near, far])
+        ],
+    )
+    db_session.add(repo)
+    db_session.flush()
+
+    query = [0.9, 0.1] + [0.0] * 1022
+    names = db_session.scalars(
+        select(CodeUnitRow.name).order_by(CodeUnitRow.embedding.cosine_distance(query))
+    ).all()
+
+    assert names == ["Near", "Far"]
+    db_session.expire(near)
+    assert near.embedding is not None
+    assert len(near.embedding) == 1024
+
+
+def test_deleting_a_file_cascades_to_its_windows(db_session: Session) -> None:
+    window = WindowChunkRow(start_line=1, end_line=40, content="x", content_hash="h")
+    repo = Repository(
+        name="windows",
+        source_path="/tmp/windows",
+        files=[
+            SourceFile(path="a.asp", language="vbscript_asp", content_hash="h", windows=[window])
+        ],
+    )
+    db_session.add(repo)
+    db_session.flush()
+
+    db_session.delete(repo.files[0])
+    db_session.flush()
+
+    assert db_session.scalar(select(func.count()).select_from(WindowChunkRow)) == 0
