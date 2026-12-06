@@ -1,0 +1,138 @@
+"""POST /ask end to end with fake providers and the test database."""
+
+import shutil
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from fakes import FakeEmbedder, FakeLLM
+from legacylens.api import ask as ask_api
+from legacylens.api.app import create_app
+from legacylens.db.models import QueryLog
+from legacylens.ingest.embedding import embed_repository
+from legacylens.ingest.pipeline import ingest_repository
+from legacylens.providers.base import Completion, ProviderError
+from legacylens.providers.factory import get_llm
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+@pytest.fixture
+def llm() -> FakeLLM:
+    return FakeLLM()
+
+
+@pytest.fixture
+def api(db_session: Session, llm: FakeLLM, tmp_path: Path) -> Iterator[TestClient]:
+    shutil.copytree(FIXTURES / "asp", tmp_path / "shop")
+    ingest_repository(db_session, tmp_path / "shop")
+    embedder = FakeEmbedder()
+    embed_repository(db_session, "shop", embedder)
+
+    app = create_app()
+    app.dependency_overrides[ask_api.get_session] = lambda: db_session
+    app.dependency_overrides[ask_api._embedder] = lambda: embedder
+    app.dependency_overrides[get_llm] = lambda: llm
+    with TestClient(app) as client:
+        yield client
+
+
+def test_answer_has_citations_chunks_timings_and_cost(
+    api: TestClient, db_session: Session, llm: FakeLLM
+) -> None:
+    response = api.post("/ask", json={"question": "SaveOrder total", "repo": "shop"})
+
+    assert response.status_code == 200
+    body = response.json()
+    top = body["chunks"][0]
+    assert "SaveOrder" in top["content"]
+    assert body["citations"] == [
+        {
+            "path": top["path"],
+            "start_line": top["start_line"],
+            "end_line": top["end_line"],
+            "in_context": True,
+        }
+    ]
+    assert set(body["timings_ms"]) == {"embed_query", "retrieve", "generate", "total"}
+    assert body["tokens"]["input"] > 0
+    assert body["cost_usd"] > 0
+    assert body["model"] == "fake-llm"
+    # The prompt carries the fragments with their locations.
+    system, prompt = llm.prompts[0]
+    assert "[1] " + f"{top['path']}:{top['start_line']}-{top['end_line']}" in prompt
+    assert "Question: SaveOrder total" in prompt
+    assert "Cite" in system
+
+
+def test_question_is_logged(api: TestClient, db_session: Session) -> None:
+    body = api.post(
+        "/ask", json={"question": "Who calls FormatMoney?", "repo": "shop", "k": 3}
+    ).json()
+
+    log = db_session.get(QueryLog, body["query_log_id"])
+    assert log is not None
+    assert log.question == "Who calls FormatMoney?"
+    assert log.config["strategy"] == "units"
+    assert log.config["k"] == 3
+    assert len(log.retrieved) == 3
+    assert log.tokens_in == body["tokens"]["input"]
+    assert float(log.cost_usd) == pytest.approx(body["cost_usd"], abs=1e-6)
+    assert log.timings_ms["total"] >= log.timings_ms["generate"]
+
+
+def test_windows_strategy_returns_window_chunks(api: TestClient) -> None:
+    body = api.post(
+        "/ask", json={"question": "Where is SaveOrder?", "repo": "shop", "strategy": "windows"}
+    ).json()
+
+    assert {c["source"] for c in body["chunks"]} == {"window"}
+    assert body["citations"][0]["in_context"]
+
+
+def test_unknown_repository_is_404(api: TestClient) -> None:
+    response = api.post("/ask", json={"question": "anything here?", "repo": "nope"})
+
+    assert response.status_code == 404
+
+
+def test_repository_without_embeddings_is_409(
+    api: TestClient, db_session: Session, tmp_path: Path
+) -> None:
+    shutil.copytree(FIXTURES / "vb6", tmp_path / "vb6shop")
+    ingest_repository(db_session, tmp_path / "vb6shop")
+
+    response = api.post("/ask", json={"question": "what does the form do?", "repo": "vb6shop"})
+
+    assert response.status_code == 409
+
+
+def test_provider_failure_is_502_and_not_logged(
+    api: TestClient, db_session: Session, llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(system: str, prompt: str) -> Completion:
+        raise ProviderError("Anthropic returned 529: overloaded")
+
+    monkeypatch.setattr(llm, "complete", fail)
+
+    response = api.post("/ask", json={"question": "Where is SaveOrder?", "repo": "shop"})
+
+    assert response.status_code == 502
+    assert db_session.scalars(select(QueryLog)).all() == []
+
+
+def test_refusal_returns_a_fixed_answer(
+    api: TestClient, llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        llm, "complete", lambda system, prompt: Completion("", 100, 0, stop_reason="refusal")
+    )
+
+    body = api.post("/ask", json={"question": "Where is SaveOrder?", "repo": "shop"}).json()
+
+    assert body["answer"] == "The model declined to answer this question."
+    assert body["citations"] == []
