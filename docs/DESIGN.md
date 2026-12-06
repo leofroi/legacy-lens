@@ -80,7 +80,7 @@ Todas las respuestas citan **archivo y líneas**. Un asistente de código que no
 ## 4. Ingesta y parser
 
 ### 4.1 Por qué un parser propio
-Para VBScript y VB6 no hay gramáticas maduras y mantenidas comparables a las de Python o JS (verificarlo en la etapa 1 buscando una gramática tree-sitter; si aparece una sólida, se compara). La estructura de estos lenguajes es muy regular (`Sub ... End Sub`, `Function ... End Function`, `<% ... %>`), así que alcanza una **máquina de estados línea por línea**, con tests de fixtures reales. Ventajas: menos dependencias y control total sobre los casos raros.
+Para VBScript y VB6 no hay gramáticas maduras y mantenidas comparables a las de Python o JS (verificado en la etapa 1, diciembre de 2026: las gramáticas tree-sitter de VBScript, VB6 y VBA que hay en GitHub tienen 5 estrellas o menos, varias no tienen licencia y ninguna maneja ASP mezclado con HTML). La estructura de estos lenguajes es muy regular (`Sub ... End Sub`, `Function ... End Function`, `<% ... %>`), así que alcanza una **máquina de estados línea por línea**, con tests de fixtures escritos a mano que imitan los patrones de los repos de ejemplo (no se copian: son GPL y este repo es MIT). Ventajas: menos dependencias y control total sobre los casos raros.
 
 ### 4.2 Unidades (`code_units`)
 | Tipo (`kind`) | Origen |
@@ -90,7 +90,14 @@ Para VBScript y VB6 no hay gramáticas maduras y mantenidas comparables a las de
 | `file_summary` | Un resumen por archivo (qué es la página o el módulo y qué incluye) |
 | `form_event` | Handlers de eventos en `.frm` (`cmdGuardar_Click`, etc.) |
 
-Si una unidad supera el límite de tokens (por ejemplo, 1.500), se parte en fragmentos con solapamiento, conservando la firma en cada fragmento.
+Si una unidad supera el límite de tokens (por ejemplo, 1.500), se parte en fragmentos con solapamiento, conservando la firma en cada fragmento. En la etapa 1 los tokens se estiman como caracteres ÷ 4 (configurable); el tokenizer real depende del proveedor de embeddings que se elige en la etapa 2.
+
+Detalles de la etapa 1:
+- `asp_block`: una unidad por región continua de código de servidor fuera de procedimientos; los fragmentos triviales (`<% end if %>`) se unen a la región vecina.
+- `file_summary`: en la etapa 1 es determinístico (ruta, includes, procedimientos y tablas). El resumen con LLM llega en la etapa 6 (§4.5).
+- `form_event`: `Sub <Control>_<Evento>` cuyo control está declarado en el bloque de diseñador del `.frm`/`.ctl`, o `Form_*` / `UserControl_*`.
+- Los `.dsr` (diseñadores de ActiveReports / DataEnvironment) se ignoran en v1 y figuran como salteados en el reporte de ingesta.
+- Lectura en `utf-8` con respaldo a `cp1252`. Los números de línea son los del archivo original.
 
 Metadatos por unidad: `file_path`, `name`, `kind`, `language`, `start_line`, `end_line`, `signature`, `content_hash`.
 
@@ -98,14 +105,20 @@ Metadatos por unidad: `file_path`, `name`, `kind`, `language`, `start_line`, `en
 | `edge_type` | Cómo se detecta |
 |---|---|
 | `includes` | `<!--#include file="..."-->` / `virtual="..."` |
-| `calls` | Identificadores seguidos de `(` o `Call X` que coinciden con procedimientos conocidos (resolución heurística por nombre) |
-| `reads_table` | SQL en strings: `SELECT ... FROM t`, `JOIN t` |
+| `calls` | Cualquier identificador fuera de strings y comentarios que coincida con un procedimiento conocido. Cubre `Call X`, `X(...)` y `X a, b` (VBScript permite llamar a un `Sub` sin paréntesis) |
+| `reads_table` | SQL en strings: `SELECT ... FROM t`, `JOIN t`. Por variable se concatenan los literales en orden (`strSql = strSql & "..."`); lo que no es literal queda como `?` |
 | `writes_table` | `INSERT INTO t`, `UPDATE t`, `DELETE FROM t` |
 
 La resolución de llamadas es heurística (nombres duplicados, `Execute` dinámico). Se registra la confianza y se documenta la limitación.
 
+- **Resolución de llamadas consciente de includes:** primero el mismo archivo, después los archivos incluidos (transitivamente), y por último el resto del repo con menor confianza si el nombre es ambiguo.
+- **`includes`** une las unidades `file_summary` de ambos archivos. `file=` es relativo al archivo que incluye; `virtual=` es relativo a la raíz del repo.
+- **Prefijos de tabla** (`" FROM " & strTablePrefix & "TOPICS"`): si la variable tiene una única asignación literal en el repo, se resuelve (`FORUM_TOPICS`); si no, se descarta el prefijo.
+- **Limitación conocida:** tablas en variables (`"SELECT * FROM " & strTbl`) no se resuelven.
+- Los edges no usan LLM, así que se recalculan completos en cada ingesta; el reindexado incremental (§4.6) solo evita volver a parsear archivos sin cambios.
+
 ### 4.4 Enmascarado de secretos
-Antes de calcular embeddings o mandar algo al LLM se reemplazan connection strings, `Password=`, `pwd=` y claves que parezcan API keys por `***REDACTED***`. Hay tests específicos.
+Antes de calcular embeddings o mandar algo al LLM se reemplazan connection strings, `Password=`, `pwd=` y claves que parezcan API keys por `***REDACTED***`. Hay tests específicos. El enmascarado **nunca cambia la cantidad de líneas** (las citas dependen de eso) y contempla credenciales partidas con continuación de línea `_`. Las constantes hexadecimales largas (por ejemplo, las de una implementación de SHA-256) no se tratan como claves.
 
 ### 4.5 Recuperación contextual
 A cada unidad se le genera con el LLM un resumen de 2 o 3 líneas ("en `carrito.asp`, calcula el total con IVA y lee la tabla `Productos`"). Ese resumen se antepone al texto indexado. Se mide si mejora o no (ver evaluación).
@@ -180,6 +193,8 @@ Notas:
 - Se usa `'simple'` en el tsvector porque el código no es español ni inglés natural. El stemming rompería identificadores.
 - `search_text` separa identificadores: `GetCustomerById` → `get customer by id GetCustomerById`.
 - Las migraciones se hacen con Alembic. El SQL de arriba es la referencia.
+- **El esquema crece con cada etapa:** la etapa 1 crea `repositories`, `files`, `code_units` (sin `embedding`, `context_summary` ni columnas de búsqueda) y `edges`. `embedding` se agrega en la etapa 2, cuando se conoce su dimensión; `search_text`/`search_tsv` en la etapa 4; `context_summary` en la etapa 6. Cada migración acompaña a la funcionalidad que la necesita.
+- `code_units.part` (nullable) numera los fragmentos cuando una unidad se parte por tamaño.
 
 ## 6. Recuperación
 
