@@ -1,0 +1,7 @@
+Type=Exe
+Form=FrmOrders.frm
+Module=ModDb; ModDb.bas
+Class=CCustomer; CCustomer.cls
+Designer=Report\RptOrders.Dsr
+Startup="FrmOrders"
+Name="Shop"
