@@ -45,12 +45,16 @@ It also proposes a Python/FastAPI version of a function, with its assumptions an
 
 ## Quick start
 
-<!-- TODO (stage 0) -->
+
 
 ```bash
 cp .env.example .env   # add your API keys
-docker compose up -d
-python -m legacylens.ingest ./sample-repo
+docker compose up -d   # PostgreSQL 16 + pgvector on localhost:5433
+uv sync
+uv run alembic upgrade head
+uv run python scripts/fetch_sample_repos.py
+uv run uvicorn legacylens.api.app:app --reload   # GET /health
+uv run python -m legacylens.ingest ./sample-repos/snitz-forums   # stage 1
 ```
 
 ## Design decisions
@@ -59,7 +63,12 @@ python -m legacylens.ingest ./sample-repo
 
 ## Sample codebase
 
-<!-- TODO: name, link and license of the open-source repo used -->
+LegacyLens is developed and evaluated against two open-source codebases. They are not vendored in this repo: `scripts/fetch_sample_repos.py` clones them into `sample-repos/` at a pinned commit.
+
+| Codebase | Language | License |
+|---|---|---|
+| [Snitz Forums 2000 (speedball-pro)](https://github.com/gavincox/snitz-speedball-pro) | Classic ASP / VBScript | GPL-2.0 |
+| [vb6-inventory-parfum](https://github.com/xxdoc/vb6-inventory-parfum) | Visual Basic 6 + MySQL | GPL-2.0 |
 
 ## Limitations
 

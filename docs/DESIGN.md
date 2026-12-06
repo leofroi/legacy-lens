@@ -275,6 +275,20 @@ Criterios para elegir (etapa 0):
 
 En el README se cita el repo usado, con su licencia y un enlace.
 
+### Elegidos (etapa 0)
+Se descargan con `uv run python scripts/fetch_sample_repos.py` a `sample-repos/` (ignorado por git), fijados a un commit exacto.
+
+| Repo | Licencia | Commit | Contenido |
+|---|---|---|---|
+| [gavincox/snitz-speedball-pro](https://github.com/gavincox/snitz-speedball-pro) (Snitz Forums 2000 v3.4.07) | GPL-2.0 | `0a014024a01a` | 107 `.asp`, ~38k líneas, `#include` en 77 archivos, ~244 `Sub`/`Function`, ~290 sentencias SQL (lectura y escritura) |
+| [xxdoc/vb6-inventory-parfum](https://github.com/xxdoc/vb6-inventory-parfum) | GPL-2.0 | `24d368d8b929` | VB6 + MySQL: 14 `.frm`, 2 `.bas`, 1 `.vbp`, ~11k líneas, ~251 procedimientos, SQL casi todo de lectura |
+
+Notas para la etapa 1:
+- Snitz fue elegido por ser una app real y conocida de la época, con mucho SQL embebido e includes encadenados: ejercita el grafo de dependencias.
+- El repo VB6 trae diseñadores `.dsr` (DataEnvironment / DataReport), que no están en la lista de extensiones soportadas. Se decide en la etapa 1 si se parsean o se ignoran.
+- Ambos tienen connection strings con credenciales: sirven de casos reales para los tests de enmascarado (§4.4).
+- Al usar código GPL solo como datos de entrada (no se redistribuye ni se enlaza), la licencia MIT de LegacyLens no se ve afectada.
+
 ## 12. Riesgos y decisiones abiertas
 
 | Tema | Riesgo | Mitigación |
