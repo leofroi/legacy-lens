@@ -232,8 +232,25 @@ def _constants(files: list[ParsedFile]) -> dict[str, set[str]]:
     for parsed in files:
         for assignment in assignments(parsed.code_lines):
             assigned[assignment.target.lower()].append(assignment.operands)
+    return _resolve_constants(assigned, {})
 
-    constants: dict[str, set[str]] = {}
+
+def _local_constants(
+    parsed: ParsedFile, start: int, end: int, repo_constants: dict[str, set[str]]
+) -> dict[str, set[str]]:
+    """Repo constants plus variables that only take literal values inside one unit
+    (`namaTabel = "supplier"` in a VB6 event handler). Local values win."""
+    assigned: dict[str, list[list[Operand]]] = defaultdict(list)
+    for assignment in assignments(parsed.code_lines, start, end):
+        assigned[assignment.target.lower()].append(assignment.operands)
+    return _resolve_constants(assigned, repo_constants)
+
+
+def _resolve_constants(
+    assigned: dict[str, list[list[Operand]]], known: dict[str, set[str]]
+) -> dict[str, set[str]]:
+    """Fixed point over `assigned`, starting from `known` (names in `assigned` override)."""
+    constants = {name: values for name, values in known.items() if name not in assigned}
     for _ in range(5):  # fixed point: prefixes built from other prefixes
         changed = False
         for name, expressions in assigned.items():
@@ -279,8 +296,12 @@ def _table_edges(files: list[ParsedFile], constants: dict[str, set[str]]) -> lis
             if unit.kind is UnitKind.FILE_SUMMARY:
                 continue
             found: dict[tuple[str, EdgeType], float] = {}
-            for candidate in sql_candidates(parsed.code_lines, unit.start_line, unit.end_line):
-                for key, confidence in _tables_in_candidate(candidate, constants).items():
+            candidates = sql_candidates(parsed.code_lines, unit.start_line, unit.end_line)
+            if not candidates:
+                continue
+            scope = _local_constants(parsed, unit.start_line, unit.end_line, constants)
+            for candidate in candidates:
+                for key, confidence in _tables_in_candidate(candidate, scope).items():
                     found[key] = max(confidence, found.get(key, 0.0))
             src = UnitRef(parsed.path, index)
             edges.extend(

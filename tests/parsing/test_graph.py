@@ -207,3 +207,26 @@ def test_tables_in_sql(sql: str, expected: list[tuple[str, str]]) -> None:
     found = [(table, names[kind]) for table, kind in tables_in_sql(sql)]
 
     assert sorted(found) == sorted(expected)
+
+
+def test_table_name_in_a_local_variable_is_resolved_within_the_unit() -> None:
+    source = (
+        "Private Sub cmdEdit_Click()\n"
+        '    namaTabel = "supplier"\n'
+        '    sql = "UPDATE " & namaTabel & " SET nama = \'x\'"\n'
+        "    conn.Execute sql\n"
+        "End Sub\n"
+        "Private Sub cmdHapus_Click()\n"
+        '    namaTabel = "kategori"\n'
+        '    conn.Execute "DELETE FROM " & namaTabel & " WHERE id = 1"\n'
+        "End Sub\n"
+    )
+    parsed = parse_file("Frm.frm", source)
+    assert parsed is not None
+
+    graph = build_graph([parsed])
+
+    assert described(graph, EdgeType.WRITES_TABLE) == {
+        ("Frm.frm#cmdEdit_Click", "supplier", 1.0),
+        ("Frm.frm#cmdHapus_Click", "kategori", 1.0),
+    }

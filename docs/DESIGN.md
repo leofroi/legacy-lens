@@ -114,7 +114,9 @@ La resolución de llamadas es heurística (nombres duplicados, `Execute` dinámi
 - **Resolución de llamadas consciente de includes:** primero el mismo archivo, después los archivos incluidos (transitivamente), y por último el resto del repo con menor confianza si el nombre es ambiguo.
 - **`includes`** une las unidades `file_summary` de ambos archivos. `file=` es relativo al archivo que incluye; `virtual=` es relativo a la raíz del repo.
 - **Prefijos de tabla** (`" FROM " & strTablePrefix & "TOPICS"`): si la variable tiene una única asignación literal en el repo, se resuelve (`FORUM_TOPICS`); si no, se descarta el prefijo.
-- **Limitación conocida:** tablas en variables (`"SELECT * FROM " & strTbl`) no se resuelven.
+- **Variables con un valor fijo dentro de una unidad** (`namaTabel = "supplier"` en un handler VB6) se resuelven localmente; las variables de todo el repo que toman pocos valores distintos (`strActivePrefix`: `FORUM_` o `FORUM_A_`) generan un edge por valor con la confianza repartida.
+- **Solo cuentan strings con forma de SQL** (empiezan con `SELECT`/`INSERT`/`UPDATE`/`DELETE`) asignados a una variable o pasados a una llamada de acceso a datos (`Execute`, `Open`, ...). Así se descartan HTML (`<select>`) y textos (`"Delete this topic?"`).
+- **Limitaciones conocidas:** no se resuelven tablas pasadas como argumento a una capa genérica de acceso a datos (`updateData(tbl, ...)`, muy usada en el repo VB6: el grafo sí registra la llamada) ni tablas en variables con muchos valores. La recursión no se registra como `calls` (no se distingue de asignar el valor de retorno).
 - Los edges no usan LLM, así que se recalculan completos en cada ingesta; el reindexado incremental (§4.6) solo evita volver a parsear archivos sin cambios.
 
 ### 4.4 Enmascarado de secretos
