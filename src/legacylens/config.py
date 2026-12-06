@@ -13,7 +13,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: str = "postgresql+psycopg://legacylens:legacylens@localhost:5432/legacylens"
+    database_url: str = "postgresql+psycopg://legacylens:legacylens@localhost:5433/legacylens"
 
 
 @lru_cache
