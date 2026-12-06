@@ -78,7 +78,7 @@ Regla de oro: **medir antes de optimizar**. La evaluación (etapa 3) va antes qu
 - [ ] Video o GIF de 1–2 minutos al principio del README.
 - [ ] README final en inglés (ver estructura en README.md). Traducir `docs/DESIGN.md` al inglés.
 - [ ] Revisar que no haya secretos ni código propietario en el historial de git.
-- [ ] Limpiar del historial de git las versiones viejas de CLAUDE.md con contenido personal (commit f9a3cab y siguientes) antes de hacer público el repo.
+- [x] Limpiar del historial de git las versiones viejas de CLAUDE.md con contenido personal antes de hacer público el repo. (hecho con git filter-repo; el repo de GitHub se recreó para purgar los commits viejos)
 - [ ] Hacer público el repo y fijarlo en el perfil de GitHub.
 
 ## Etapa 10 (opcional) — Demo en vivo
