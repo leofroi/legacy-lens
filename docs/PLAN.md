@@ -1,0 +1,92 @@
+# LegacyLens — Plan de trabajo
+
+Cada etapa termina con algo que funciona, tests en verde y un commit. **No se pasa a la siguiente sin cumplir el "listo cuando".**
+Regla de oro: **medir antes de optimizar**. La evaluación (etapa 3) va antes que las mejoras (etapas 4 a 6).
+
+---
+
+## Etapa 0 — Preparación
+- [ ] Verificar que Docker Desktop funcione en Windows (requiere virtualización activa en BIOS/UEFI y WSL2). Probar `docker run hello-world`.
+- [ ] Elegir el repo de ejemplo según los criterios de DESIGN.md §11 y anotar su licencia.
+- [ ] Crear el repo en GitHub (privado hasta la etapa 9).
+- [ ] Esqueleto: `pyproject.toml`, estructura `src/legacylens/`, `tests/`, `.env.example`, `.gitignore`.
+- [ ] `docker-compose.yml` con Postgres 16 + pgvector. Alembic con la migración inicial (extensiones `vector` y `pg_trgm`).
+- [ ] FastAPI con `/health` que verifique la conexión a la base.
+- [ ] GitHub Actions: ruff + pytest.
+
+**Listo cuando:** `docker compose up` levanta la base, `/health` responde OK y CI pasa.
+
+## Etapa 1 — Parser e ingesta (sin IA)
+- [ ] Fixtures en `tests/fixtures/` con casos reales: Sub/Function anidados en ASP, `<% %>` mezclado con HTML, `#include`, SQL en strings, `.frm` con eventos y `.bas`.
+- [ ] Parser por máquina de estados → unidades con líneas exactas.
+- [ ] Extracción de edges: includes, calls, reads_table, writes_table.
+- [ ] Enmascarado de secretos, con tests.
+- [ ] CLI: `python -m legacylens.ingest <ruta>` guarda archivos, unidades y edges en la base (todavía sin embeddings).
+- [ ] Reindexado incremental por hash.
+
+**Listo cuando:** se indexa el repo de ejemplo completo, hay tests de cada caso del parser y un reporte con la cantidad de unidades por tipo y de edges por tipo.
+
+## Etapa 2 — Embeddings y RAG mínimo (línea base)
+- [ ] Interfaces `Embedder` y `LLMClient` con un proveedor concreto cada una.
+- [ ] Embeddings de unidades, con cache por hash.
+- [ ] Búsqueda vectorial y `POST /ask` v0: top-k vectorial → LLM → respuesta con citas.
+- [ ] Registro en `query_logs` de tiempos, tokens y costo.
+- [ ] Modo de fragmentado alternativo "ventanas fijas" (para la config A de la evaluación).
+
+**Listo cuando:** se puede preguntar por API y la respuesta trae citas, tiempos y costo.
+
+## Etapa 3 — Evaluación (la más importante)
+- [ ] Escribir **a mano** 50–60 preguntas en `eval/golden.jsonl` (4 categorías, ver DESIGN.md §8.1).
+- [ ] Métricas de recuperación: Recall@5/10, MRR, nDCG@10.
+- [ ] Juez LLM de fidelidad y corrección + calibración con 20 casos etiquetados a mano.
+- [ ] Verificación de citas por código.
+- [ ] Comando `python -m legacylens.eval run --config A|B` → JSON + tabla markdown.
+- [ ] Correr las configs A y B y guardar los resultados.
+
+**Listo cuando:** hay una tabla con A vs. B y se puede reproducir con un comando.
+
+## Etapa 4 — Búsqueda híbrida
+- [ ] Búsqueda léxica (tsvector `simple` + trigramas sobre nombres) y `search_text` con identificadores separados.
+- [ ] Análisis de la consulta: coincidencia exacta de identificadores.
+- [ ] Fusión RRF.
+- [ ] Correr la config C.
+
+**Listo cuando:** la tabla tiene la fila C y hay una nota de qué categorías de preguntas mejoraron.
+
+## Etapa 5 — Reranking
+- [ ] Interfaz `Reranker`. Probar dos opciones (API y/o modelo local) y elegir según calidad, latencia y costo medidos.
+- [ ] Correr la config D.
+
+## Etapa 6 — Contexto: resúmenes y grafo
+- [ ] Resúmenes contextuales por unidad (cacheados). Correr la config E.
+- [ ] Expansión por grafo a 1 salto con presupuesto de tokens. Correr la config F, mirando en especial las preguntas de "impacto".
+
+**Listo cuando:** la matriz A–F está completa, con conclusiones honestas.
+
+## Etapa 7 — Generación robusta
+- [ ] Prompt final con citas obligatorias y verificación posterior.
+- [ ] Umbral de "no encontré evidencia".
+- [ ] Endpoints `/units/{id}` y `/units/{id}/graph`.
+
+## Etapa 8 — Modernización
+- [ ] `POST /modernize`: código Python + tests pytest esqueleto + supuestos y riesgos.
+- [ ] 5 ejemplos curados en `examples/modernize/` para el README.
+
+## Etapa 9 — Demo y publicación
+- [ ] UI React + Vite: pregunta, respuesta con citas clicables, visor de código con líneas resaltadas, panel de tiempos y costo, botón "Modernizar".
+- [ ] Diagrama de arquitectura (Mermaid en el README).
+- [ ] Video o GIF de 1–2 minutos al principio del README.
+- [ ] README final en inglés (ver estructura en README.md). Traducir `docs/DESIGN.md` al inglés.
+- [ ] Revisar que no haya secretos ni código propietario en el historial de git.
+- [ ] Hacer público el repo y fijarlo en el perfil de GitHub.
+
+## Etapa 10 (opcional) — Demo en vivo
+- [ ] Deploy de la API + base gestionada con pgvector, con límite de uso por IP y tope diario de gasto.
+
+---
+
+## Cómo trabajar cada etapa con Claude Code
+1. Abrir Claude Code en la carpeta del repo y pedir: "Leé CLAUDE.md, docs/DESIGN.md y docs/PLAN.md. Vamos con la etapa N. Proponé un plan antes de escribir código."
+2. Revisar el plan, ajustarlo y recién ahí dejar que programe.
+3. Al cerrar cada etapa: correr los tests, leer el diff, hacer commit y marcar las casillas acá.
+4. Si algo del diseño cambia, actualizar DESIGN.md en el mismo commit.
