@@ -78,15 +78,8 @@ Regla de oro: **medir antes de optimizar**. La evaluación (etapa 3) va antes qu
 - [ ] Video o GIF de 1–2 minutos al principio del README.
 - [ ] README final en inglés (ver estructura en README.md). Traducir `docs/DESIGN.md` al inglés.
 - [ ] Revisar que no haya secretos ni código propietario en el historial de git.
+- [ ] Limpiar del historial de git las versiones viejas de CLAUDE.md con contenido personal (commit f9a3cab y siguientes) antes de hacer público el repo.
 - [ ] Hacer público el repo y fijarlo en el perfil de GitHub.
 
 ## Etapa 10 (opcional) — Demo en vivo
 - [ ] Deploy de la API + base gestionada con pgvector, con límite de uso por IP y tope diario de gasto.
-
----
-
-## Cómo trabajar cada etapa con Claude Code
-1. Abrir Claude Code en la carpeta del repo y pedir: "Leé CLAUDE.md, docs/DESIGN.md y docs/PLAN.md. Vamos con la etapa N. Proponé un plan antes de escribir código."
-2. Revisar el plan, ajustarlo y recién ahí dejar que programe.
-3. Al cerrar cada etapa: correr los tests, leer el diff, hacer commit y marcar las casillas acá.
-4. Si algo del diseño cambia, actualizar DESIGN.md en el mismo commit.
