@@ -36,11 +36,12 @@ Regla de oro: **medir antes de optimizar**. La evaluación (etapa 3) va antes qu
 Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los `writes_table` de VB6 son pocos porque ese repo escribe a través de una capa genérica (`updateData(tbl, ...)`); ver DESIGN.md §4.3.
 
 ## Etapa 2 — Embeddings y RAG mínimo (línea base)
-- [ ] Interfaces `Embedder` y `LLMClient` con un proveedor concreto cada una.
-- [ ] Embeddings de unidades, con cache por hash.
-- [ ] Búsqueda vectorial y `POST /ask` v0: top-k vectorial → LLM → respuesta con citas.
-- [ ] Registro en `query_logs` de tiempos, tokens y costo.
-- [ ] Modo de fragmentado alternativo "ventanas fijas" (para la config A de la evaluación).
+- [x] Interfaces `Embedder` y `LLMClient` con un proveedor concreto cada una (Voyage `voyage-code-3` y Claude Haiku 5.5; ver DESIGN.md §12).
+- [x] Embeddings de unidades, con cache por hash.
+- [x] Búsqueda vectorial y `POST /ask` v0: top-k vectorial → LLM → respuesta con citas.
+- [x] Registro en `query_logs` de tiempos, tokens y costo.
+- [x] Modo de fragmentado alternativo "ventanas fijas" (para la config A de la evaluación).
+- [ ] Prueba de punta a punta con los proveedores reales (necesita `VOYAGE_API_KEY` y la credencial de Anthropic en `.env`).
 
 **Listo cuando:** se puede preguntar por API y la respuesta trae citas, tiempos y costo.
 
