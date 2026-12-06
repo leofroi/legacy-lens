@@ -9,6 +9,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session
 
 from legacylens.api.app import create_app
 from legacylens.db.session import get_engine
@@ -43,3 +44,13 @@ def client(db_engine: Engine) -> Iterator[TestClient]:
     app.dependency_overrides[get_engine] = lambda: db_engine
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def db_session(db_engine: Engine) -> Iterator[Session]:
+    """A session whose work (commits included) is rolled back after the test."""
+    with db_engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+        transaction.rollback()

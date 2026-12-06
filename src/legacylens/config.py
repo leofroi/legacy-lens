@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "postgresql+psycopg://legacylens:legacylens@localhost:5433/legacylens"
+    max_unit_tokens: int = 1500
+    """Units above this estimated size are split into overlapping parts (DESIGN.md §4.2)."""
 
 
 @lru_cache
