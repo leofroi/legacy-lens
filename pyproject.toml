@@ -31,6 +31,7 @@ packages = ["src/legacylens"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["samples: invariants over the real sample repos (skipped if not fetched)"]
 
 [tool.ruff]
 line-length = 100

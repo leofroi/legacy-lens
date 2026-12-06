@@ -17,14 +17,23 @@ Regla de oro: **medir antes de optimizar**. La evaluación (etapa 3) va antes qu
 **Listo cuando:** `docker compose up` levanta la base, `/health` responde OK y CI pasa.
 
 ## Etapa 1 — Parser e ingesta (sin IA)
-- [ ] Fixtures en `tests/fixtures/` con casos reales: Sub/Function anidados en ASP, `<% %>` mezclado con HTML, `#include`, SQL en strings, `.frm` con eventos y `.bas`.
-- [ ] Parser por máquina de estados → unidades con líneas exactas.
-- [ ] Extracción de edges: includes, calls, reads_table, writes_table.
-- [ ] Enmascarado de secretos, con tests.
-- [ ] CLI: `python -m legacylens.ingest <ruta>` guarda archivos, unidades y edges en la base (todavía sin embeddings).
-- [ ] Reindexado incremental por hash.
+- [x] Fixtures en `tests/fixtures/` con casos reales: Sub/Function anidados en ASP, `<% %>` mezclado con HTML, `#include`, SQL en strings, `.frm` con eventos y `.bas`.
+- [x] Parser por máquina de estados → unidades con líneas exactas.
+- [x] Extracción de edges: includes, calls, reads_table, writes_table.
+- [x] Enmascarado de secretos, con tests.
+- [x] CLI: `python -m legacylens.ingest <ruta>` guarda archivos, unidades y edges en la base (todavía sin embeddings).
+- [x] Reindexado incremental por hash.
 
 **Listo cuando:** se indexa el repo de ejemplo completo, hay tests de cada caso del parser y un reporte con la cantidad de unidades por tipo y de edges por tipo.
+
+**Resultado (2026-12-06):** `python -m legacylens.ingest <ruta>` sobre los repos de ejemplo. `scripts/check_units.py` confirma que las 785 unidades de código coinciden con sus líneas originales.
+
+| Repo | Archivos | file_summary | procedure | form_event | asp_block | calls | includes | reads_table | writes_table | Secretos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| snitz-forums | 107 | 107 | 262 | – | 267 | 1165 | 310 | 286 | 195 | 9 |
+| vb6-inventory-parfum | 17 | 17 | 93 | 163 | – | 467 | 15 | 36 | 3 | 3 |
+
+Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los `writes_table` de VB6 son pocos porque ese repo escribe a través de una capa genérica (`updateData(tbl, ...)`); ver DESIGN.md §4.3.
 
 ## Etapa 2 — Embeddings y RAG mínimo (línea base)
 - [ ] Interfaces `Embedder` y `LLMClient` con un proveedor concreto cada una.
