@@ -41,9 +41,22 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 - [x] Búsqueda vectorial y `POST /ask` v0: top-k vectorial → LLM → respuesta con citas.
 - [x] Registro en `query_logs` de tiempos, tokens y costo.
 - [x] Modo de fragmentado alternativo "ventanas fijas" (para la config A de la evaluación).
-- [ ] Prueba de punta a punta con los proveedores reales (necesita `VOYAGE_API_KEY` en `.env` y Ollama con `qwen2.5-coder:7b`).
+- [x] Prueba de punta a punta con los proveedores reales (necesita `VOYAGE_API_KEY` en `.env` y Ollama con `qwen2.5-coder:7b`).
+- [ ] Presupuesto de tokens para el contexto: el prompt no puede pasar el contexto del modelo local (ver resultado).
 
 **Listo cuando:** se puede preguntar por API y la respuesta trae citas, tiempos y costo.
+
+**Resultado (2026-12-07):** tres preguntas reales a `POST /ask` (estrategia `units`, k=8) con Voyage `voyage-code-3` y `qwen2.5-coder:7b` en Ollama (GTX 1660 Ti de 6 GB, contexto 8192).
+
+| Pregunta | Fragmento correcto | Citas | Tokens entrada / salida | Generación |
+|---|---|---|---|---|
+| Cómo se valida usuario y contraseña al loguearse (Snitz) | `chkUser` en `inc_func_common.asp`, 1.º | 1, dentro del contexto | 8.092 / 143 (**recortado** por Ollama) | 219 s |
+| Qué tablas se escriben al publicar un tema (Snitz) | `post_info.asp`, 2.º | 1, dentro del contexto | 2.947 / 83 | 74 s |
+| Cómo se guarda un perfume nuevo (VB6) | `cmdSave_Click` de `FrmParfum.frm`, 1.º y 2.º | **0**: la respuesta es correcta pero no usa el formato de cita | 7.538 / 357 | 220 s |
+
+- Embeddings: 1.742 textos (909 unidades, 833 ventanas), ~1,4M tokens, con el límite gratuito de Voyage. Embeber la pregunta tarda ~0,7 s; la búsqueda vectorial, 30–80 ms.
+- Costo: 0 USD (el LLM es local; el embedding de la pregunta figura a precio de lista, ~0,000003 USD).
+- Problemas encontrados: (1) con k=8 y unidades de hasta 1.500 tokens el prompt puede pasar los 8.192 tokens y Ollama lo recorta sin avisar (lo confirma su log, `truncated = 1`); (2) el modelo de 7B no siempre cita con el formato pedido; (3) la generación tarda de 1 a 4 minutos, porque el modelo no entra entero en la GPU. El (1) se resuelve con el presupuesto de tokens; el (2) se mide en la etapa 3 (verificación de citas) y se ataca en la etapa 7.
 
 ## Etapa 3 — Evaluación (la más importante)
 - [ ] Escribir **a mano** 50–60 preguntas en `eval/golden.jsonl` (4 categorías, ver DESIGN.md §8.1).
