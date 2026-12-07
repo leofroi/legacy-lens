@@ -47,8 +47,12 @@ It also proposes a Python/FastAPI version of a function, with its assumptions an
 
 
 
+Answers come from a local model by default (free). Install [Ollama](https://ollama.com), then
+`ollama pull qwen2.5-coder:7b` and set `OLLAMA_CONTEXT_LENGTH=8192` before starting it, so long
+prompts are not truncated. To use Claude instead, set `LEGACYLENS_LLM_PROVIDER=anthropic`.
+
 ```bash
-cp .env.example .env   # add your API keys
+cp .env.example .env   # add your Voyage key
 docker compose up -d   # PostgreSQL 16 + pgvector on localhost:5433
 uv sync
 uv run alembic upgrade head

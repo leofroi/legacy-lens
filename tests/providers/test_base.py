@@ -1,7 +1,10 @@
 import pytest
 
 from legacylens.config import Settings
+from legacylens.providers.anthropic_llm import ClaudeClient
 from legacylens.providers.base import Pricing
+from legacylens.providers.factory import build_llm, llm_pricing
+from legacylens.providers.local_llm import LocalLLMClient
 
 
 def test_pricing_is_per_million_tokens() -> None:
@@ -21,4 +24,24 @@ def test_provider_keys_use_the_vendor_variable_names(monkeypatch: pytest.MonkeyP
     assert settings.voyage_api_key.get_secret_value() == "voyage-key"
     assert settings.anthropic_api_key is not None
     assert settings.anthropic_api_key.get_secret_value() == "anthropic-key"
-    assert settings.llm_model == "claude-haiku-5-5"
+    assert settings.anthropic_model == "claude-haiku-5-5"
+
+
+def test_local_llm_is_the_default_and_costs_nothing() -> None:
+    settings = Settings(_env_file=None)
+
+    llm = build_llm(settings)
+
+    assert isinstance(llm, LocalLLMClient)
+    assert llm.model == "qwen2.5-coder:7b"
+    assert llm_pricing(settings).cost(1_000_000, 1_000_000) == 0
+
+
+def test_anthropic_provider_builds_claude_with_its_prices() -> None:
+    settings = Settings(_env_file=None, llm_provider="anthropic")
+
+    llm = build_llm(settings)
+
+    assert isinstance(llm, ClaudeClient)
+    assert llm.model == "claude-haiku-5-5"
+    assert llm_pricing(settings).cost(1_000_000, 0) == pytest.approx(0.10)

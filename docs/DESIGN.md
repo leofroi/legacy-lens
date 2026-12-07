@@ -299,7 +299,7 @@ Comando: `python -m legacylens.eval run --config <X>`. Genera `eval/results/<fec
 - Python 3.14, FastAPI, Pydantic v2, pydantic-settings
 - SQLAlchemy 2.0 + psycopg 3, `pgvector` (paquete Python), Alembic
 - PostgreSQL 16 con pgvector y pg_trgm (imagen `pgvector/pgvector`)
-- Proveedores de LLM, embeddings y reranking detrás de interfaces propias (`LLMClient`, `Embedder`, `Reranker`), configurables por variables de entorno. Elegidos en la etapa 2: Voyage `voyage-code-3` y Claude Haiku 5.5 (ver §12)
+- Proveedores de LLM, embeddings y reranking detrás de interfaces propias (`LLMClient`, `Embedder`, `Reranker`), configurables por variables de entorno. Elegidos en la etapa 2: Voyage `voyage-code-3` y un modelo local (`qwen2.5-coder:7b` con Ollama), con Claude Haiku 5.5 como alternativa paga (ver §12)
 - pytest, ruff, GitHub Actions (lint + tests en cada push)
 - Gestor de dependencias: `uv` (o pip + venv si complica)
 - UI: React + Vite (JavaScript)
@@ -343,14 +343,17 @@ Notas para la etapa 1:
 | Demo pública | Gasto de API | Rate limit por IP, tope diario, o solo video |
 | Docker en Windows | Necesita virtualización activa (WSL2) | Verificar en la etapa 0 |
 
-Decisiones abiertas: reranker (API o local) y si la demo es en vivo o solo video.
+Decisiones abiertas: reranker (API o local), juez de la evaluación (ver abajo) y si la demo es en vivo o solo video.
 
 ### Proveedores (etapa 2)
 | Uso | Proveedor y modelo | Por qué | Descartado |
 |---|---|---|---|
 | Embeddings | Voyage AI `voyage-code-3`, 1024 dimensiones, por HTTP con `httpx2` | Entrenado para código; el tier gratuito cubre de sobra este repo | OpenAI `text-embedding-3-small` (genérico, otra cuenta); modelo local con sentence-transformers (trae torch, lento en CPU); el SDK `voyageai` (numpy, aiohttp y tokenizers para un solo POST) |
-| Respuestas (`/ask`) y resúmenes | Claude Haiku 5.5 (`claude-haiku-5-5`), effort `low`, SDK oficial `anthropic` | Centavos para todo el proyecto, sin los límites por minuto de los tiers gratuitos, que harían poco reproducible la evaluación | Gemini gratuito (límites por minuto/día, datos usados por Google); modelo local con Ollama (calidad baja, depende del hardware); Sonnet/Opus para responder (más caros sin necesidad para la línea base) |
-| Juez de la evaluación (etapa 3) | Claude Sonnet 5.5 | Un juez más fuerte que el modelo que responde | Usar el mismo Haiku (se evaluaría a sí mismo) |
+| Respuestas (`/ask`) y resúmenes (por defecto) | Modelo local `qwen2.5-coder:7b` (Q4, ~4,7 GB) servido por Ollama, por su API compatible con OpenAI y `httpx2` | Costo cero y sin límites por minuto: la evaluación se puede repetir cuantas veces haga falta. Específico para código y entra en una GPU de 6 GB con 8k de contexto | Claude Haiku 5.5 (exige cargar créditos; queda implementado como alternativa); Gemini gratuito (límites por minuto/día, datos usados por Google); ChatGPT Free (no tiene API); SDK de Ollama (dependencia extra y ata el cliente a un solo servidor) |
+| Respuestas (alternativa paga) | Claude Haiku 5.5 (`claude-haiku-5-5`), effort `low`, SDK oficial `anthropic`, con `LEGACYLENS_LLM_PROVIDER=anthropic` | Mejor calidad por centavos, para comparar contra el modelo local | Sonnet/Opus para responder (más caros sin necesidad para la línea base) |
+| Juez de la evaluación (etapa 3) | **Abierto**: se decide en la etapa 3 | Tiene que ser más fuerte que el modelo que responde y no costar dinero | Un 7B local como juez (poco confiable). Candidatos: Gemini gratuito (los límites molestan menos en un juez) o un modelo local más grande en CPU |
+
+**Servidor local:** Ollama (CLI, queda corriendo como servicio, `ollama pull` reproducible, imagen Docker para un deploy futuro). LM Studio sirve la misma API en `http://localhost:1234/v1`, así que funciona sin cambios de código; se descartó como opción por defecto porque se configura desde una interfaz gráfica, menos reproducible desde el README. El largo de contexto se fija en el servidor (`OLLAMA_CONTEXT_LENGTH=8192`): Ollama recorta en silencio los prompts más largos. `temperature=0` para respuestas reproducibles.
 
 - Modelos, effort y precios por millón de tokens se configuran por variables de entorno; el costo de cada consulta se calcula con el `usage` que devuelve cada API.
 - La dimensión (1024) queda fija en la migración 0003. Cambiar de modelo de embeddings con otra dimensión exige una migración nueva; con la misma dimensión, alcanza con reembeber (la cache es por modelo).

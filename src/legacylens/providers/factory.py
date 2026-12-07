@@ -4,9 +4,10 @@ from functools import lru_cache
 
 import anthropic
 
-from legacylens.config import EMBEDDING_DIMENSIONS, get_settings
+from legacylens.config import EMBEDDING_DIMENSIONS, Settings, get_settings
 from legacylens.providers.anthropic_llm import ClaudeClient
 from legacylens.providers.base import Embedder, LLMClient, Pricing, ProviderError
+from legacylens.providers.local_llm import LocalLLMClient
 from legacylens.providers.voyage import VoyageEmbedder
 
 
@@ -24,13 +25,22 @@ def get_embedder() -> Embedder:
 
 @lru_cache
 def get_llm() -> LLMClient:
-    settings = get_settings()
+    return build_llm(get_settings())
+
+
+def build_llm(settings: Settings) -> LLMClient:
+    if settings.llm_provider == "local":
+        return LocalLLMClient(
+            base_url=settings.local_llm_base_url,
+            model=settings.local_llm_model,
+            max_tokens=settings.local_llm_max_tokens,
+        )
     key = settings.anthropic_api_key
     client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
     return ClaudeClient(
-        model=settings.llm_model,
-        effort=settings.llm_effort,
-        max_tokens=settings.llm_max_tokens,
+        model=settings.anthropic_model,
+        effort=settings.anthropic_effort,
+        max_tokens=settings.anthropic_max_tokens,
         client=client,
     )
 
@@ -39,6 +49,10 @@ def embedding_pricing() -> Pricing:
     return Pricing(input_per_mtok=get_settings().embedding_price_per_mtok)
 
 
-def llm_pricing() -> Pricing:
-    settings = get_settings()
-    return Pricing(settings.llm_input_price_per_mtok, settings.llm_output_price_per_mtok)
+def llm_pricing(settings: Settings | None = None) -> Pricing:
+    settings = settings or get_settings()
+    if settings.llm_provider == "local":
+        return Pricing(input_per_mtok=0.0)  # runs on this machine: no per-token cost
+    return Pricing(
+        settings.anthropic_input_price_per_mtok, settings.anthropic_output_price_per_mtok
+    )

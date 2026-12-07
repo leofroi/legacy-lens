@@ -33,17 +33,25 @@ class Settings(BaseSettings):
     embedding_model: str = "voyage-code-3"
     embedding_price_per_mtok: float = 0.18
 
-    # LLM (Anthropic). Without a key the SDK falls back to an `ant auth login` profile.
+    # LLM used to answer: a local OpenAI-compatible server (free) or Anthropic (paid credits).
+    llm_provider: Literal["local", "anthropic"] = "local"
+
+    # Local server (Ollama by default; LM Studio serves the same API at http://localhost:1234/v1).
+    local_llm_base_url: str = "http://localhost:11434/v1"
+    local_llm_model: str = "qwen2.5-coder:7b"
+    local_llm_max_tokens: int = 1024
+
+    # Anthropic. Without a key the SDK falls back to an `ant auth login` profile.
     anthropic_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("ANTHROPIC_API_KEY", "LEGACYLENS_ANTHROPIC_API_KEY"),
     )
-    llm_model: str = "claude-haiku-5-5"
-    llm_effort: Literal["low", "medium", "high"] = "low"
-    llm_max_tokens: int = 4096
+    anthropic_model: str = "claude-haiku-5-5"
+    anthropic_effort: Literal["low", "medium", "high"] = "low"
+    anthropic_max_tokens: int = 4096
     """Includes thinking tokens, so it is not the answer length."""
-    llm_input_price_per_mtok: float = 0.10
-    llm_output_price_per_mtok: float = 0.50
+    anthropic_input_price_per_mtok: float = 0.10
+    anthropic_output_price_per_mtok: float = 0.50
 
     retrieval_k: int = 8
 

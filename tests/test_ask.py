@@ -15,7 +15,7 @@ from legacylens.api.app import create_app
 from legacylens.db.models import QueryLog
 from legacylens.ingest.embedding import embed_repository
 from legacylens.ingest.pipeline import ingest_repository
-from legacylens.providers.base import Completion, ProviderError
+from legacylens.providers.base import Completion, Pricing, ProviderError
 from legacylens.providers.factory import get_llm
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -27,7 +27,11 @@ def llm() -> FakeLLM:
 
 
 @pytest.fixture
-def api(db_session: Session, llm: FakeLLM, tmp_path: Path) -> Iterator[TestClient]:
+def api(
+    db_session: Session, llm: FakeLLM, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[TestClient]:
+    # Paid prices, so the cost is visible whatever provider the settings pick.
+    monkeypatch.setattr(ask_api, "llm_pricing", lambda: Pricing(0.10, 0.50))
     shutil.copytree(FIXTURES / "asp", tmp_path / "shop")
     ingest_repository(db_session, tmp_path / "shop")
     embedder = FakeEmbedder()
