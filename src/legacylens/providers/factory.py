@@ -20,6 +20,8 @@ def get_embedder() -> Embedder:
         api_key=settings.voyage_api_key.get_secret_value(),
         model=settings.embedding_model,
         dimensions=EMBEDDING_DIMENSIONS,
+        requests_per_minute=settings.embedding_requests_per_minute,
+        tokens_per_minute=settings.embedding_tokens_per_minute,
     )
 
 

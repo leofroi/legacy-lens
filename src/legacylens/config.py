@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     )
     embedding_model: str = "voyage-code-3"
     embedding_price_per_mtok: float = 0.18
+    # Client-side pacing. Defaults are Voyage's limits without a payment method; raise them
+    # (or leave them empty) on an account with standard limits.
+    embedding_requests_per_minute: int | None = 3
+    embedding_tokens_per_minute: int | None = 10_000
 
     # LLM used to answer: a local OpenAI-compatible server (free) or Anthropic (paid credits).
     llm_provider: Literal["local", "anthropic"] = "local"

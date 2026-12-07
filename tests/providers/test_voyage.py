@@ -83,3 +83,79 @@ def test_client_errors_raise_provider_error() -> None:
 
     with pytest.raises(ProviderError, match="401"):
         make_embedder(handler).embed(["a"], "document")
+
+
+class FakeClock:
+    """time.monotonic / time.sleep pair where sleeping advances the clock."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+        self.sleeps: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(round(seconds, 3))
+        self.now += seconds
+
+
+def paced_embedder(clock: FakeClock, **limits: int) -> VoyageEmbedder:
+    client = httpx2.Client(transport=httpx2.MockTransport(ok_response))
+    return VoyageEmbedder(
+        "secret",
+        "voyage-code-3",
+        4,
+        client=client,
+        sleep=clock.sleep,
+        clock=clock.monotonic,
+        **limits,
+    )
+
+
+def test_requests_per_minute_are_spaced_evenly() -> None:
+    clock = FakeClock()
+    embedder = paced_embedder(clock, requests_per_minute=3)
+
+    for _ in range(3):
+        embedder.embed(["a"], "query")
+
+    assert clock.sleeps == [20.0, 20.0]
+
+
+def test_tokens_per_minute_cap_the_batch_size_and_space_requests_by_tokens_used() -> None:
+    clock = FakeClock()
+    sizes: list[int] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sizes.append(len(json.loads(request.content)["input"]))
+        return ok_response(request)  # reports 7 tokens per request
+
+    client = httpx2.Client(transport=httpx2.MockTransport(handler))
+    embedder = VoyageEmbedder(
+        "secret",
+        "voyage-code-3",
+        4,
+        client=client,
+        sleep=clock.sleep,
+        clock=clock.monotonic,
+        tokens_per_minute=100,
+    )
+
+    # ~51 estimated tokens each; a batch may hold 80% of the per-minute budget (80).
+    result = embedder.embed(["x" * 150] * 3, "document")
+
+    assert sizes == [1, 1, 1]
+    assert clock.sleeps == [4.2, 4.2]  # 7 tokens of a 100-per-minute budget
+    assert len(result.vectors) == 3
+
+
+def test_time_spent_elsewhere_counts_towards_the_spacing() -> None:
+    clock = FakeClock()
+    embedder = paced_embedder(clock, requests_per_minute=3)
+
+    embedder.embed(["a"], "query")
+    clock.now += 15  # e.g. writing the previous batch to the database
+    embedder.embed(["b"], "query")
+
+    assert clock.sleeps == [5.0]
