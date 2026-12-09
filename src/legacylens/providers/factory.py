@@ -36,6 +36,7 @@ def build_llm(settings: Settings) -> LLMClient:
             base_url=settings.local_llm_base_url,
             model=settings.local_llm_model,
             max_tokens=settings.local_llm_max_tokens,
+            context_tokens=settings.local_llm_context_tokens,
         )
     key = settings.anthropic_api_key
     client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
@@ -43,6 +44,7 @@ def build_llm(settings: Settings) -> LLMClient:
         model=settings.anthropic_model,
         effort=settings.anthropic_effort,
         max_tokens=settings.anthropic_max_tokens,
+        context_tokens=settings.anthropic_context_tokens,
         client=client,
     )
 

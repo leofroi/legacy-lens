@@ -140,3 +140,21 @@ def test_refusal_returns_a_fixed_answer(
 
     assert body["answer"] == "The model declined to answer this question."
     assert body["citations"] == []
+
+
+def test_fragments_beyond_the_context_budget_are_left_out(
+    api: TestClient, db_session: Session, llm: FakeLLM
+) -> None:
+    llm.context_tokens = llm.max_output_tokens + 700  # room for ~1,000 characters of code
+
+    body = api.post("/ask", json={"question": "SaveOrder total", "repo": "shop", "k": 8}).json()
+
+    sent = len(body["chunks"])
+    assert body["chunks_dropped"] == 8 - sent > 0
+    _, prompt = llm.prompts[0]
+    assert f"[{sent}] " in prompt
+    assert f"[{sent + 1}] " not in prompt
+    log = db_session.get(QueryLog, body["query_log_id"])
+    assert log is not None
+    assert log.config["chunks_dropped"] == 8 - sent
+    assert [r["in_prompt"] for r in log.retrieved] == [True] * sent + [False] * (8 - sent)

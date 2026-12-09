@@ -42,7 +42,7 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 - [x] Registro en `query_logs` de tiempos, tokens y costo.
 - [x] Modo de fragmentado alternativo "ventanas fijas" (para la config A de la evaluación).
 - [x] Prueba de punta a punta con los proveedores reales (necesita `VOYAGE_API_KEY` en `.env` y Ollama con `qwen2.5-coder:7b`).
-- [ ] Presupuesto de tokens para el contexto: el prompt no puede pasar el contexto del modelo local (ver resultado).
+- [x] Presupuesto de tokens para el contexto: el prompt no puede pasar el contexto del modelo local (ver resultado y DESIGN.md §7).
 
 **Listo cuando:** se puede preguntar por API y la respuesta trae citas, tiempos y costo.
 

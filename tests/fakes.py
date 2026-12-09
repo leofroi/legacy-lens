@@ -41,6 +41,8 @@ class FakeLLM:
     model = "fake-llm"
 
     def __init__(self) -> None:
+        self.context_tokens = 100_000
+        self.max_output_tokens = 1024
         self.prompts: list[tuple[str, str]] = []
 
     def complete(self, system: str, prompt: str) -> Completion:

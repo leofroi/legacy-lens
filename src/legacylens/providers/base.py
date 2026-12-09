@@ -42,6 +42,10 @@ class Completion:
 
 class LLMClient(Protocol):
     model: str
+    context_tokens: int
+    """Tokens the model may see per call, prompt and answer together."""
+    max_output_tokens: int
+    """Tokens reserved for the answer (thinking included, where the model has it)."""
 
     def complete(self, system: str, prompt: str) -> Completion:
         """Single-turn completion: a system prompt and one user message."""

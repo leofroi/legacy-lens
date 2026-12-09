@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     local_llm_base_url: str = "http://localhost:11434/v1"
     local_llm_model: str = "qwen2.5-coder:7b"
     local_llm_max_tokens: int = 1024
+    local_llm_context_tokens: int = 8192
+    """Must match the server's context length (OLLAMA_CONTEXT_LENGTH for Ollama)."""
 
     # Anthropic. Without a key the SDK falls back to an `ant auth login` profile.
     anthropic_api_key: SecretStr | None = Field(
@@ -54,6 +56,8 @@ class Settings(BaseSettings):
     anthropic_effort: Literal["low", "medium", "high"] = "low"
     anthropic_max_tokens: int = 4096
     """Includes thinking tokens, so it is not the answer length."""
+    anthropic_context_tokens: int = 32_000
+    """A cost cap on each prompt, well below the model's context window."""
     anthropic_input_price_per_mtok: float = 0.10
     anthropic_output_price_per_mtok: float = 0.50
 

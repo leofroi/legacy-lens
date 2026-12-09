@@ -46,6 +46,31 @@ def build_prompt(question: str, chunks: Sequence[Chunk]) -> str:
     return "Code fragments:\n\n" + "\n\n".join(fragments) + f"\n\nQuestion: {question}"
 
 
+PROMPT_CHARS_PER_TOKEN = 3
+"""Characters per token for prompt budgeting. Measured with qwen2.5-coder on the sample repos:
+2.9 to 3.7, so 3 errs on the safe side (the parser's estimate of 4 is only for sizing units)."""
+
+
+def estimate_prompt_tokens(text: str) -> int:
+    return -(-len(text) // PROMPT_CHARS_PER_TOKEN)
+
+
+def fit_to_budget(question: str, chunks: Sequence[Chunk], budget_tokens: int) -> list[Chunk]:
+    """Keep fragments in rank order while the whole prompt (system included) fits the budget.
+
+    Stops at the first fragment that does not fit, so a less relevant fragment never takes
+    the place of a more relevant one. A server that receives a longer prompt may truncate
+    it silently (Ollama does), dropping text from the middle instead of the least relevant.
+    """
+    kept: list[Chunk] = []
+    for chunk in chunks:
+        prompt = SYSTEM_PROMPT + build_prompt(question, [*kept, chunk])
+        if estimate_prompt_tokens(prompt) > budget_tokens:
+            break
+        kept.append(chunk)
+    return kept
+
+
 def extract_citations(answer: str, chunks: Sequence[Chunk]) -> list[Citation]:
     citations: list[Citation] = []
     seen: set[tuple[str, int, int]] = set()

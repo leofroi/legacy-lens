@@ -15,6 +15,7 @@ def make_client(handler) -> LocalLLMClient:
         base_url="http://localhost:11434/v1/",
         model="qwen2.5-coder:7b",
         max_tokens=512,
+        context_tokens=8192,
         client=client,
     )
 

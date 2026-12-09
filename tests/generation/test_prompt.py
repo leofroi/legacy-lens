@@ -1,4 +1,10 @@
-from legacylens.generation.prompt import build_prompt, extract_citations
+from legacylens.generation.prompt import (
+    SYSTEM_PROMPT,
+    build_prompt,
+    estimate_prompt_tokens,
+    extract_citations,
+    fit_to_budget,
+)
 from legacylens.retrieval.vector import Chunk
 
 
@@ -38,3 +44,46 @@ def test_citations_are_checked_against_the_retrieved_fragments() -> None:
         ("admin/report.asp", 40, 40, False),
         ("other.asp", 1, 2, False),
     ]
+
+
+def sized_chunk(number: int, chars: int) -> Chunk:
+    return Chunk(
+        source="unit",
+        id=number,
+        path=f"file{number}.asp",
+        start_line=1,
+        end_line=10,
+        kind="procedure",
+        name=f"Proc{number}",
+        content="x" * chars,
+        score=1.0 - number / 10,
+    )
+
+
+def test_fragments_are_kept_in_rank_order_until_the_budget_is_full() -> None:
+    chunks = [sized_chunk(n, 3000) for n in range(1, 5)]  # ~1,000 estimated tokens each
+    one = estimate_prompt_tokens(SYSTEM_PROMPT + build_prompt("Where?", chunks[:1]))
+
+    kept = fit_to_budget("Where?", chunks, budget_tokens=one + 1100)
+
+    assert [c.id for c in kept] == [1, 2]
+
+
+def test_a_smaller_fragment_after_the_cut_is_not_promoted() -> None:
+    chunks = [sized_chunk(1, 3000), sized_chunk(2, 9000), sized_chunk(3, 30)]
+    one = estimate_prompt_tokens(SYSTEM_PROMPT + build_prompt("Where?", chunks[:1]))
+
+    kept = fit_to_budget("Where?", chunks, budget_tokens=one + 1100)
+
+    assert [c.id for c in kept] == [1]
+
+
+def test_everything_fits_in_a_large_budget() -> None:
+    chunks = [sized_chunk(n, 300) for n in range(1, 4)]
+
+    assert fit_to_budget("Where?", chunks, budget_tokens=100_000) == chunks
+
+
+def test_prompt_estimate_is_conservative_for_code() -> None:
+    # Measured with qwen2.5-coder on the sample repos: 2.9 to 3.7 characters per token.
+    assert estimate_prompt_tokens("x" * 3000) == 1000

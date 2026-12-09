@@ -15,9 +15,12 @@ class ClaudeClient:
         model: str,
         effort: Effort,
         max_tokens: int,
+        context_tokens: int,
         client: anthropic.Anthropic | None = None,
     ) -> None:
         self.model = model
+        self.context_tokens = context_tokens
+        self.max_output_tokens = max_tokens
         self._effort: Effort = effort
         self._max_tokens = max_tokens
         self._client = client

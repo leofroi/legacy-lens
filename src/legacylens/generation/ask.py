@@ -19,6 +19,7 @@ from legacylens.generation.prompt import (
     Citation,
     build_prompt,
     extract_citations,
+    fit_to_budget,
 )
 from legacylens.providers.base import Embedder, LLMClient, Pricing
 from legacylens.retrieval.vector import Chunk, Strategy, vector_search
@@ -33,6 +34,9 @@ class AskResult:
     answer: str
     citations: list[Citation]
     chunks: list[Chunk]
+    """The fragments sent to the model, in rank order."""
+    chunks_dropped: int
+    """Retrieved fragments left out because the prompt budget was full."""
     timings_ms: dict[str, float]
     embedding_tokens: int
     input_tokens: int
@@ -64,7 +68,9 @@ def ask(
     with _timer(timings, "embed_query"):
         query = embedder.embed([question], "query")
     with _timer(timings, "retrieve"):
-        chunks = vector_search(session, repo_id, query.vectors[0], strategy, k)
+        retrieved = vector_search(session, repo_id, query.vectors[0], strategy, k)
+    budget = prompt_budget(llm)
+    chunks = fit_to_budget(question, retrieved, budget)
     with _timer(timings, "generate"):
         completion = llm.complete(SYSTEM_PROMPT, build_prompt(question, chunks))
     timings["total"] = _ms_since(started)
@@ -81,11 +87,21 @@ def ask(
         "llm_model": llm.model,
         "embedding_tokens": query.tokens,
         "stop_reason": completion.stop_reason,
+        "prompt_budget_tokens": budget,
+        "chunks_dropped": len(retrieved) - len(chunks),
     }
     log = QueryLog(
         question=question,
         config=config,
-        retrieved=[{"source": c.source, "id": c.id, "score": round(c.score, 4)} for c in chunks],
+        retrieved=[
+            {
+                "source": c.source,
+                "id": c.id,
+                "score": round(c.score, 4),
+                "in_prompt": rank < len(chunks),
+            }
+            for rank, c in enumerate(retrieved)
+        ],
         answer=answer,
         timings_ms=timings,
         tokens_in=completion.input_tokens,
@@ -99,6 +115,7 @@ def ask(
         answer=answer,
         citations=extract_citations(answer, chunks),
         chunks=chunks,
+        chunks_dropped=len(retrieved) - len(chunks),
         timings_ms=timings,
         embedding_tokens=query.tokens,
         input_tokens=completion.input_tokens,
@@ -108,6 +125,15 @@ def ask(
         log_id=log.id,
         config=config,
     )
+
+
+BUDGET_SAFETY = 0.9
+"""Share of the room left by the answer that the prompt may use: token counts are estimates."""
+
+
+def prompt_budget(llm: LLMClient) -> int:
+    """Estimated tokens the prompt (system included) may take, leaving room for the answer."""
+    return int((llm.context_tokens - llm.max_output_tokens) * BUDGET_SAFETY)
 
 
 @contextmanager

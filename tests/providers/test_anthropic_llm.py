@@ -16,7 +16,7 @@ def make_client(handler) -> ClaudeClient:
         max_retries=0,
         http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handler)),
     )
-    return ClaudeClient("claude-haiku-5-5", "low", 4096, client=sdk)
+    return ClaudeClient("claude-haiku-5-5", "low", 4096, context_tokens=32_000, client=sdk)
 
 
 def message(content: list[dict], stop_reason: str = "end_turn") -> dict:

@@ -71,6 +71,9 @@ class AskResponse(BaseModel):
     answer: str
     citations: list[CitationOut]
     chunks: list[ChunkOut]
+    """Fragments sent to the model, in rank order."""
+    chunks_dropped: int
+    """Retrieved fragments left out because they did not fit the model's context budget."""
     timings_ms: dict[str, float]
     tokens: TokensOut
     cost_usd: float
@@ -123,6 +126,7 @@ def ask_question(
             )
             for c in result.chunks
         ],
+        chunks_dropped=result.chunks_dropped,
         timings_ms=result.timings_ms,
         tokens=TokensOut(
             embedding=result.embedding_tokens,

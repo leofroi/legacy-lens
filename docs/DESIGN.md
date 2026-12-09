@@ -239,6 +239,7 @@ Cada etapa es configurable por flag, para poder correr la matriz de evaluación.
 ## 7. Generación
 
 - El prompt incluye los fragmentos numerados con `archivo:línea-línea` y exige citar en formato `[archivo:inicio-fin]`.
+- **Presupuesto de tokens (desde la etapa 2):** cada cliente de LLM declara su contexto y lo que reserva para la respuesta. El prompt (system incluido) puede usar el 90% de lo que queda; los fragmentos entran por orden de relevancia y se corta en el primero que no entra, sin promover uno menos relevante más chico. Los tokens se estiman con 3 caracteres por token (medido con `qwen2.5-coder` sobre los repos de ejemplo: entre 2,9 y 3,7). Lo que queda afuera se registra (`chunks_dropped` en la respuesta, `in_prompt` por fragmento en `query_logs`). Motivo: Ollama recorta en silencio los prompts más largos que su contexto, sacando texto del medio sin importar la relevancia; con Claude el tope (32k) es un límite de costo, no del modelo.
 - **Verificación de citas:** después de generar, se comprueba con código que cada cita corresponda a un fragmento recuperado y que las líneas existan. Las citas inválidas se marcan en la respuesta.
 - Si la recuperación no trae nada relevante (score del reranker bajo un umbral), la respuesta dice "no encontré evidencia en el código" en vez de inventar.
 
