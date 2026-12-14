@@ -60,11 +60,11 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 
 ## Etapa 3 — Evaluación (la más importante)
 - [ ] Escribir **a mano** 50–60 preguntas en `eval/golden.jsonl` (4 categorías, ver DESIGN.md §8.1).
-- [ ] Métricas de recuperación: Recall@5/10, MRR, nDCG@10.
+- [x] Métricas de recuperación: Recall@5/10, MRR, nDCG@10. (regla de aciertos en DESIGN.md §8.2)
 - [ ] Juez LLM (Gemini) de fidelidad y corrección, validado contra 30 respuestas etiquetadas a mano.
 - [ ] Reportar en el README el acuerdo juez-humano con su tamaño de muestra (n = 30).
 - [ ] Verificación de citas por código.
-- [ ] Comando `python -m legacylens.eval run --config A|B` → JSON + tabla markdown.
+- [ ] Comando `python -m legacylens.eval run --config A B` → JSON + tabla markdown. (recuperación lista, con `find` y `validate` para escribir las preguntas; falta generación y juez)
 - [ ] Correr las configs A y B y guardar los resultados.
 
 **Listo cuando:** hay una tabla con A vs. B y se puede reproducir con un comando.

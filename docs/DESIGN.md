@@ -269,6 +269,8 @@ Es lo que vuelve el proyecto creíble. **Se arma la línea base antes de optimiz
 | Citas | % de citas válidas (verificación por código) |
 | Operación | Latencia p50/p95 por etapa, costo promedio por consulta |
 
+**Qué cuenta como acierto en la recuperación:** las ventanas no tienen nombre de unidad, así que A y B se comparan por líneas con la misma regla. Un fragmento cubre una unidad relevante si se superponen en al menos la mitad del más corto de los dos; rozar una o dos líneas no alcanza. Los `file_summary` abarcan todo el archivo pero solo contienen una descripción: cuentan únicamente si la unidad relevante es el archivo mismo; de lo contrario, inflarían a B. Una unidad partida cuenta una sola vez, en su mejor posición. Los vectores de las preguntas se guardan en `embedding_cache` con clave propia, porque el proveedor embebe distinto una consulta y un documento.
+
 **Validación del juez:** 30 respuestas se etiquetan a mano, sin ver antes el puntaje del juez (Gemini, ver §12). El README reporta el acuerdo juez-humano **junto con el tamaño de la muestra (n = 30)** y su intervalo de confianza, porque con 30 casos el margen es amplio. Si el acuerdo es bajo, se ajusta el prompt del juez; en ese caso se informa también el acuerdo inicial, ya que el nuevo se mide sobre las mismas etiquetas que guiaron el ajuste.
 
 Con cada puntaje se guarda el modelo que informa la API: Google puede redirigir un modelo retirado a otro más nuevo, y eso cambiaría el juez sin aviso.

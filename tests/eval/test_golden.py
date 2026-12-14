@@ -9,7 +9,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from legacylens.db.models import CodeUnitRow, SourceFile
-from legacylens.eval.golden import GoldenError, GoldenQuestion, load_golden, resolve_targets
+from legacylens.eval.golden import (
+    GoldenError,
+    GoldenQuestion,
+    find_units,
+    load_golden,
+    resolve_targets,
+)
 from legacylens.ingest.pipeline import ingest_repository
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -77,7 +83,6 @@ def shop(db_session: Session, tmp_path: Path) -> Session:
 
 
 def test_a_split_unit_resolves_to_its_full_line_range(shop: Session) -> None:
-
     rows = shop.execute(
         select(SourceFile.path, CodeUnitRow.name, CodeUnitRow.start_line, CodeUnitRow.end_line)
         .join(CodeUnitRow.file)
@@ -109,3 +114,10 @@ def test_unknown_units_and_repositories_are_reported_together(shop: Session) -> 
     assert "locate-01: unknown unit inc_db.asp#SaveOrdr" in message
     assert "did you mean inc_db.asp#SaveOrder?" in message
     assert "x: repository nope is not indexed" in message
+
+
+def test_find_units_matches_path_or_name_ignoring_case(shop: Session) -> None:
+    found = find_units(shop, "shop", "saveorder")
+
+    assert "inc_db.asp#SaveOrder" in [t.unit_id for t in found]
+    assert all("saveorder" in t.unit_id.lower() for t in found)

@@ -121,6 +121,28 @@ def embed_repository(
     return report
 
 
+def embed_queries(
+    session: Session, embedder: Embedder, questions: Sequence[str]
+) -> list[list[float]]:
+    """Question vectors, in order, cached so repeating an evaluation costs no API calls.
+
+    Providers embed the same text differently as a query and as a document, so questions get
+    their own cache key."""
+    hashes = [_with_hash(f"query\n{question}")[1] for question in questions]
+    vectors = _cached_vectors(session, embedder.model, hashes)
+    missing = {h: q for h, q in zip(hashes, questions, strict=True) if h not in vectors}
+    if missing:
+        result = embedder.embed(list(missing.values()), "query")
+        _check_vectors(result.vectors, len(missing))
+        for text_hash, vector in zip(missing, result.vectors, strict=True):
+            session.add(
+                EmbeddingCacheRow(model=embedder.model, text_hash=text_hash, embedding=vector)
+            )
+            vectors[text_hash] = vector
+        session.flush()
+    return [vectors[text_hash] for text_hash in hashes]
+
+
 def _with_hash(text: str) -> tuple[str, str]:
     return text, hashlib.sha256(text.encode("utf-8")).hexdigest()
 

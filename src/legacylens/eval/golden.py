@@ -98,6 +98,13 @@ def resolve_targets(
     return targets
 
 
+def find_units(session: Session, repo: str, text: str) -> list[Target]:
+    """Units whose id contains `text` (case-insensitive), to look up ids while writing."""
+    units = _units(session, repo).values()
+    found = [unit for unit in units if text.lower() in unit.unit_id.lower()]
+    return sorted(found, key=lambda unit: (unit.path, unit.start_line))
+
+
 def _units(session: Session, repo: str) -> dict[str, Target]:
     rows = session.execute(
         select(
