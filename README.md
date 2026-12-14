@@ -43,6 +43,11 @@ It also proposes a Python/FastAPI version of a function, with its assumptions an
 | E | Units + context summary | Hybrid + rerank | – | – | – | – | – |
 | F | Units + context summary | Hybrid + rerank + graph | – | – | – | – | – |
 
+<!-- TODO (stage 3): fill in the judge-human agreement -->
+
+Planned: faithfulness scored by an LLM judge (Gemini) and checked against human labels.
+Judge-human agreement: pending (n = 30 hand-labeled answers).
+
 ## Quick start
 
 

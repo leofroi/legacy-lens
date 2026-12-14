@@ -269,7 +269,11 @@ Es lo que vuelve el proyecto creíble. **Se arma la línea base antes de optimiz
 | Citas | % de citas válidas (verificación por código) |
 | Operación | Latencia p50/p95 por etapa, costo promedio por consulta |
 
-**Calibración del juez:** 20 respuestas se etiquetan a mano y se reporta el acuerdo con el juez. Si es bajo, se ajusta el prompt del juez. Esto se documenta en el README.
+**Validación del juez:** 30 respuestas se etiquetan a mano, sin ver antes el puntaje del juez (Gemini, ver §12). El README reporta el acuerdo juez-humano **junto con el tamaño de la muestra (n = 30)** y su intervalo de confianza, porque con 30 casos el margen es amplio. Si el acuerdo es bajo, se ajusta el prompt del juez; en ese caso se informa también el acuerdo inicial, ya que el nuevo se mide sobre las mismas etiquetas que guiaron el ajuste.
+
+Con cada puntaje se guarda el modelo que informa la API: Google puede redirigir un modelo retirado a otro más nuevo, y eso cambiaría el juez sin aviso.
+
+**Opcional (v2):** comparar contra un juez abierto corrido en Colab sobre las mismas 30 etiquetas.
 
 ### 8.3 Matriz de comparación (resultado principal del README)
 | Configuración | Fragmentado | Recuperación |
@@ -340,11 +344,11 @@ Notas para la etapa 1:
 |---|---|---|
 | Parser heurístico | Llamadas mal resueltas | Confianza por edge, tests con fixtures, documentarlo |
 | Costo de resúmenes contextuales | Una llamada LLM por unidad | Cache por hash, modelo barato, medir si vale la pena (config E vs. D) |
-| Juez LLM sesgado | Métricas infladas | Calibración manual con 20 casos |
+| Juez LLM sesgado | Métricas infladas | Validación contra 30 etiquetas humanas, con el acuerdo y el tamaño de muestra en el README |
 | Demo pública | Gasto de API | Rate limit por IP, tope diario, o solo video |
 | Docker en Windows | Necesita virtualización activa (WSL2) | Verificar en la etapa 0 |
 
-Decisiones abiertas: reranker (API o local), juez de la evaluación (ver abajo) y si la demo es en vivo o solo video.
+Decisiones abiertas: reranker (API o local) y si la demo es en vivo o solo video.
 
 ### Proveedores (etapa 2)
 | Uso | Proveedor y modelo | Por qué | Descartado |
@@ -352,7 +356,7 @@ Decisiones abiertas: reranker (API o local), juez de la evaluación (ver abajo) 
 | Embeddings | Voyage AI `voyage-code-3`, 1024 dimensiones, por HTTP con `httpx2` | Entrenado para código; el tier gratuito cubre de sobra este repo | OpenAI `text-embedding-3-small` (genérico, otra cuenta); modelo local con sentence-transformers (trae torch, lento en CPU); el SDK `voyageai` (numpy, aiohttp y tokenizers para un solo POST) |
 | Respuestas (`/ask`) y resúmenes (por defecto) | Modelo local `qwen2.5-coder:7b` (Q4, ~4,7 GB) servido por Ollama, por su API compatible con OpenAI y `httpx2` | Costo cero y sin límites por minuto: la evaluación se puede repetir cuantas veces haga falta. Específico para código y entra en una GPU de 6 GB con 8k de contexto | Claude Haiku 5.5 (exige cargar créditos; queda implementado como alternativa); Gemini gratuito (límites por minuto/día, datos usados por Google); ChatGPT Free (no tiene API); SDK de Ollama (dependencia extra y ata el cliente a un solo servidor) |
 | Respuestas (alternativa paga) | Claude Haiku 5.5 (`claude-haiku-5-5`), effort `low`, SDK oficial `anthropic`, con `LEGACYLENS_LLM_PROVIDER=anthropic` | Mejor calidad por centavos, para comparar contra el modelo local | Sonnet/Opus para responder (más caros sin necesidad para la línea base) |
-| Juez de la evaluación (etapa 3) | **Abierto**: se decide en la etapa 3 | Tiene que ser más fuerte que el modelo que responde y no costar dinero | Un 7B local como juez (poco confiable). Candidatos: Gemini gratuito (los límites molestan menos en un juez) o un modelo local más grande en CPU |
+| Juez de la evaluación (etapa 3) | Gemini, en un modelo del tier gratuito (el modelo exacto se fija al implementarlo) | Más fuerte que el modelo que responde, de otra familia y sin costo. Los límites del tier gratuito molestan menos en un proceso por lotes. Google puede usar el contenido enviado, pero el código de ejemplo es público | Un 7B local (poco confiable como juez). Un modelo abierto en Colab: más reproducible, pero con pasos manuales y GPU no garantizada; queda como comparación opcional para la v2 |
 
 **Servidor local:** Ollama (CLI, queda corriendo como servicio, `ollama pull` reproducible, imagen Docker para un deploy futuro). LM Studio sirve la misma API en `http://localhost:1234/v1`, así que funciona sin cambios de código; se descartó como opción por defecto porque se configura desde una interfaz gráfica, menos reproducible desde el README. El largo de contexto se fija en el servidor (`OLLAMA_CONTEXT_LENGTH=8192`): Ollama recorta en silencio los prompts más largos. `temperature=0` para respuestas reproducibles.
 

@@ -61,7 +61,8 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 ## Etapa 3 — Evaluación (la más importante)
 - [ ] Escribir **a mano** 50–60 preguntas en `eval/golden.jsonl` (4 categorías, ver DESIGN.md §8.1).
 - [ ] Métricas de recuperación: Recall@5/10, MRR, nDCG@10.
-- [ ] Juez LLM de fidelidad y corrección + calibración con 20 casos etiquetados a mano.
+- [ ] Juez LLM (Gemini) de fidelidad y corrección, validado contra 30 respuestas etiquetadas a mano.
+- [ ] Reportar en el README el acuerdo juez-humano con su tamaño de muestra (n = 30).
 - [ ] Verificación de citas por código.
 - [ ] Comando `python -m legacylens.eval run --config A|B` → JSON + tabla markdown.
 - [ ] Correr las configs A y B y guardar los resultados.
@@ -106,3 +107,6 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 
 ## Etapa 10 (opcional) — Demo en vivo
 - [ ] Deploy de la API + base gestionada con pgvector, con límite de uso por IP y tope diario de gasto.
+
+## v2 (opcional)
+- [ ] Comparar a Gemini con un juez abierto corrido en Colab, sobre las mismas 30 etiquetas.
