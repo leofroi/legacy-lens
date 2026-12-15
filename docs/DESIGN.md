@@ -258,7 +258,10 @@ Es lo que vuelve el proyecto creíble. **Se arma la línea base antes de optimiz
 ### 8.1 Dataset dorado
 - 50 a 60 preguntas **escritas a mano** sobre el repo de ejemplo, en cuatro categorías: localizar ("¿dónde...?"), explicar ("¿qué hace...?"), impacto ("¿qué se rompe si...?") y datos ("¿qué toca la tabla X?").
 - Cada pregunta guarda: unidades relevantes (ids estables: `archivo#nombre`), respuesta de referencia corta y categoría.
-- Formato `eval/golden.jsonl`, versionado en git.
+- Formato JSONL, versionado en git, en dos archivos:
+  - `eval/golden.jsonl` (28 preguntas, 7 por categoría): el set de desarrollo. Es el único con el que se ajusta el sistema y se miran resultados por pregunta.
+  - `eval/heldout.jsonl` (24 preguntas, 6 por categoría): el set de test. Se revisa a mano como el otro, pero no se corre hasta el final, para que el número publicado no salga optimista por haber ajustado el sistema mirando esas preguntas. `run` se niega a usarlo sin `--final`, que guarda los resultados aparte en `eval/results/final/`. Es una protección contra errores, no contra quien la saltee a propósito.
+- Con 7 preguntas por categoría en desarrollo, una sola pregunta mueve el promedio de su categoría en unos 0,14: sirve para ver tendencias grandes, no diferencias chicas.
 - El LLM puede sugerir candidatas, pero se revisan y corrigen todas a mano. Si no, se evalúa al modelo contra sí mismo.
 
 ### 8.2 Métricas

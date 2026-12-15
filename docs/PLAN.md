@@ -59,8 +59,8 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 - Problemas encontrados: (1) con k=8 y unidades de hasta 1.500 tokens el prompt puede pasar los 8.192 tokens y Ollama lo recorta sin avisar (lo confirma su log, `truncated = 1`); (2) el modelo de 7B no siempre cita con el formato pedido; (3) la generación tarda de 1 a 4 minutos, porque el modelo no entra entero en la GPU. El (1) se resuelve con el presupuesto de tokens; el (2) se mide en la etapa 3 (verificación de citas) y se ataca en la etapa 7.
 
 ## Etapa 3 — Evaluación (la más importante)
-- [ ] Escribir **a mano** 50–60 preguntas en `eval/golden.jsonl` (4 categorías, ver DESIGN.md §8.1).
-- [x] Métricas de recuperación: Recall@5/10, MRR, nDCG@10. (regla de aciertos en DESIGN.md §8.2)
+- [x] Escribir **a mano** 50–60 preguntas (4 categorías, ver DESIGN.md §8.1). (52: 28 en `eval/golden.jsonl` para ajustar y 24 en `eval/heldout.jsonl`, que se corren una sola vez al final)
+- [x] Métricas de recuperación: Recall@5/10, Recall@5 normalizado, hit rate@5, MRR, nDCG@10. (regla de aciertos en DESIGN.md §8.2)
 - [ ] Juez LLM (Gemini) de fidelidad y corrección, validado contra 30 respuestas etiquetadas a mano.
 - [ ] Reportar en el README el acuerdo juez-humano con su tamaño de muestra (n = 30).
 - [ ] Verificación de citas por código.

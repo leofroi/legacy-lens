@@ -1,8 +1,13 @@
 # Evaluation dataset
 
-`golden.jsonl` holds the hand-written questions: one JSON object per line. Every question is
-written or reviewed by a person; `examples.jsonl` only shows the format and is never scored
-for the published results.
+The questions are hand-written, one JSON object per line, in two files. Every question is
+written or reviewed by a person.
+
+- `golden.jsonl` (28 questions): the development set. The system is tuned only against it.
+- `heldout.jsonl` (24 questions): the test set. It is scored once, at the end, with `--final`,
+  and its results are published as they come out. `run` refuses it otherwise.
+
+`examples.jsonl` only shows the format and is never scored for the published results.
 
 | Field | Meaning |
 |---|---|
@@ -17,6 +22,8 @@ for the published results.
 uv run python -m legacylens.eval find snitz-forums chkuser   # look up unit ids and lines
 uv run python -m legacylens.eval validate                    # check the format and every id
 uv run python -m legacylens.eval run --config A B            # score and save to eval/results/
+uv run python -m legacylens.eval validate --golden eval/heldout.jsonl  # check the test set
+uv run python -m legacylens.eval run --config A B --final    # once, at the end: eval/results/final/
 ```
 
 Write questions from the code, before looking at what the search returns for them, and do not
