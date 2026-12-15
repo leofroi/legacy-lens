@@ -37,6 +37,14 @@ def test_local_llm_is_the_default_and_costs_nothing() -> None:
     assert llm_pricing(settings).cost(1_000_000, 1_000_000) == 0
 
 
+def test_local_llm_timeout_comes_from_settings() -> None:
+    default = build_llm(Settings(_env_file=None))
+    custom = build_llm(Settings(_env_file=None, local_llm_timeout_s=900))
+
+    assert isinstance(default, LocalLLMClient) and isinstance(custom, LocalLLMClient)
+    assert (default.timeout_s, custom.timeout_s) == (600, 900)
+
+
 def test_anthropic_provider_builds_claude_with_its_prices() -> None:
     settings = Settings(_env_file=None, llm_provider="anthropic")
 

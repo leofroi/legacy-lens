@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     local_llm_max_tokens: int = 1024
     local_llm_context_tokens: int = 8192
     """Must match the server's context length (OLLAMA_CONTEXT_LENGTH for Ollama)."""
+    local_llm_timeout_s: float = 600.0
+    """A 7B model that does not fit entirely in a 6 GB GPU can take over 5 minutes to answer."""
 
     # Anthropic. Without a key the SDK falls back to an `ant auth login` profile.
     anthropic_api_key: SecretStr | None = Field(

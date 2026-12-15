@@ -19,10 +19,11 @@ class LocalLLMClient:
         max_tokens: int,
         context_tokens: int,
         client: httpx2.Client | None = None,
-        timeout_s: float = 300.0,
+        timeout_s: float = 600.0,
     ) -> None:
         """`context_tokens` must match the server's context length (OLLAMA_CONTEXT_LENGTH)."""
         self.model = model
+        self.timeout_s = timeout_s
         self.context_tokens = context_tokens
         self.max_output_tokens = max_tokens
         self._url = base_url.rstrip("/") + "/chat/completions"
