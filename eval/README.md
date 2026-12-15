@@ -29,3 +29,13 @@ a chunk covers a relevant unit when they overlap in at least half of the shorter
 A file summary spans every line of its file but contains only a description, so it counts only
 when the relevant unit is the file itself (`login.asp#login.asp`). A unit split into parts
 counts once, at its best rank.
+
+| Metric | Per question |
+|---|---|
+| Recall@5, Recall@10 | Relevant units found in the top k, divided by all relevant units |
+| Recall@5 norm | Relevant units in the top 5, divided by `min(5, relevant units)`; equals Recall@5 with five units or fewer, and has no ceiling below 1 with more |
+| Hit rate@5 | 1 if at least one relevant unit is in the top 5, else 0 |
+| MRR | 1 / rank of the first relevant unit (0 if none is in the top 10) |
+| nDCG@10 | Rewards relevant units ranked higher, against the best possible order |
+
+Every metric is averaged over the questions, overall and by category.

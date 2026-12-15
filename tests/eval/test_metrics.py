@@ -87,3 +87,31 @@ def test_nothing_found_scores_zero() -> None:
     scores = score_question([None])
 
     assert (scores.recall_at_10, scores.mrr, scores.ndcg_at_10) == (0.0, 0.0, 0.0)
+    assert (scores.hit_rate_at_5, scores.recall_at_5_norm) == (0.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("hits", "expected"),
+    [([5, None, None], 1.0), ([6, 7], 0.0), ([None], 0.0)],
+)
+def test_one_unit_in_the_top_5_is_a_hit(hits: list[int | None], expected: float) -> None:
+    assert score_question(hits).hit_rate_at_5 == expected
+
+
+@pytest.mark.parametrize("hits", [[3, None], [1, 2, 6, None, 4], [None, None]])
+def test_normalized_recall_equals_recall_with_up_to_5_relevant_units(
+    hits: list[int | None],
+) -> None:
+    scores = score_question(hits)
+
+    assert scores.recall_at_5_norm == scores.recall_at_5
+
+
+def test_normalized_recall_divides_by_5_when_there_are_more_relevant_units() -> None:
+    # 11 relevant units: plain recall can reach at most 5/11; the normalized one reaches 1.
+    full = score_question([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    partial = score_question([1, 3, None, None, None, None, None, None, None, None, None])
+
+    assert full.recall_at_5 == pytest.approx(5 / 11)
+    assert full.recall_at_5_norm == 1.0
+    assert partial.recall_at_5_norm == pytest.approx(2 / 5)

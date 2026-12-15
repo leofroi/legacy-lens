@@ -88,15 +88,23 @@ def write_result(result: dict[str, Any], folder: Path, day: date) -> Path:
     return path
 
 
+TABLE_COLUMNS = {
+    "recall_at_5": "Recall@5",
+    "recall_at_5_norm": "Recall@5 norm",
+    "hit_rate_at_5": "Hit rate@5",
+    "recall_at_10": "Recall@10",
+    "mrr": "MRR",
+    "ndcg_at_10": "nDCG@10",
+}
+
+
 def markdown_table(results: Sequence[dict[str, Any]]) -> str:
-    lines = [
-        "| Config | Questions | n | Recall@5 | Recall@10 | MRR | nDCG@10 |",
-        "|---|---|---|---|---|---|---|",
-    ]
+    header = ["Config", "Questions", "n", *TABLE_COLUMNS.values()]
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for result in results:
         metrics = result["metrics"]
         for label, row in [("all", metrics["overall"]), *metrics["by_category"].items()]:
-            values = [row[key] for key in ("recall_at_5", "recall_at_10", "mrr", "ndcg_at_10")]
+            values = [row[key] for key in TABLE_COLUMNS]
             cells = " | ".join(f"{value:.2f}" for value in values)
             lines.append(f"| {result['config']['name']} | {label} | {row['questions']} | {cells} |")
     return "\n".join(lines)

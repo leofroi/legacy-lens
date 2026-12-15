@@ -1,7 +1,7 @@
 """Retrieval metrics (DESIGN.md §8.2), with one hit rule for every chunking strategy."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from math import log2
 
 from legacylens.eval.golden import Target
@@ -16,6 +16,10 @@ have no unit names, so hits are decided by lines; touching a line or two is not 
 @dataclass(frozen=True)
 class Scores:
     recall_at_5: float
+    recall_at_5_norm: float
+    """Divided by min(5, relevant units), so questions with many units can still reach 1."""
+    hit_rate_at_5: float
+    """1 if at least one relevant unit is in the top 5."""
     recall_at_10: float
     mrr: float
     ndcg_at_10: float
@@ -47,10 +51,13 @@ def score_question(hits: Sequence[int | None]) -> Scores:
     """Scores from the rank of each relevant unit. A unit counts once, at its first hit, so
     several parts of the same unit do not add up."""
     found = [rank for rank in hits if rank is not None]
+    in_top_5 = sum(rank <= 5 for rank in found)
     ideal = sum(1 / log2(rank + 1) for rank in range(1, min(len(hits), 10) + 1))
     gain = sum(1 / log2(rank + 1) for rank in found if rank <= 10)
     return Scores(
-        recall_at_5=sum(rank <= 5 for rank in found) / len(hits),
+        recall_at_5=in_top_5 / len(hits),
+        recall_at_5_norm=in_top_5 / min(5, len(hits)),
+        hit_rate_at_5=1.0 if in_top_5 else 0.0,
         recall_at_10=sum(rank <= 10 for rank in found) / len(hits),
         mrr=1 / min(found) if found else 0.0,
         # One window can cover two units at the same rank and beat the ideal: cap it.
@@ -61,8 +68,5 @@ def score_question(hits: Sequence[int | None]) -> Scores:
 def mean_scores(scores: Sequence[Scores]) -> Scores:
     n = len(scores)
     return Scores(
-        recall_at_5=sum(s.recall_at_5 for s in scores) / n,
-        recall_at_10=sum(s.recall_at_10 for s in scores) / n,
-        mrr=sum(s.mrr for s in scores) / n,
-        ndcg_at_10=sum(s.ndcg_at_10 for s in scores) / n,
+        **{field.name: sum(getattr(s, field.name) for s in scores) / n for field in fields(Scores)}
     )

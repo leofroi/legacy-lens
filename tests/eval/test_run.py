@@ -79,7 +79,12 @@ def test_result_file_and_table(shop: Session, tmp_path: Path) -> None:
     assert path.name == "2026-12-14_A.json"
     assert json.loads(path.read_text(encoding="utf-8")) == results[0]
     lines = table.splitlines()
-    assert lines[0].startswith("| Config | Questions | n | Recall@5 | Recall@10 | MRR | nDCG@10 |")
+    assert lines[0] == (
+        "| Config | Questions | n | Recall@5 | Recall@5 norm | Hit rate@5 | Recall@10 | MRR"
+        " | nDCG@10 |"
+    )
+    assert lines[1] == "|---|---|---|---|---|---|---|---|---|"
+    assert all(line.count("|") == 10 for line in lines[2:])
     assert [line.split(" | ")[:2] for line in lines[2:]] == [
         ["| A", "all"],
         ["| A", "locate"],
