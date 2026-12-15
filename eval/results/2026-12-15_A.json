@@ -10,6 +10,8 @@
     "overall": {
       "questions": 28,
       "recall_at_5": 0.597,
+      "recall_at_5_norm": 0.597,
+      "hit_rate_at_5": 0.8214,
       "recall_at_10": 0.7917,
       "mrr": 0.6346,
       "ndcg_at_10": 0.6131
@@ -18,6 +20,8 @@
       "locate": {
         "questions": 7,
         "recall_at_5": 0.8571,
+        "recall_at_5_norm": 0.8571,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.7905,
         "ndcg_at_10": 0.7735
@@ -25,6 +29,8 @@
       "explain": {
         "questions": 7,
         "recall_at_5": 0.5714,
+        "recall_at_5_norm": 0.5714,
+        "hit_rate_at_5": 0.5714,
         "recall_at_10": 0.7857,
         "mrr": 0.4464,
         "ndcg_at_10": 0.5397
@@ -32,6 +38,8 @@
       "impact": {
         "questions": 7,
         "recall_at_5": 0.4119,
+        "recall_at_5_norm": 0.4119,
+        "hit_rate_at_5": 0.7143,
         "recall_at_10": 0.619,
         "mrr": 0.6825,
         "ndcg_at_10": 0.548
@@ -39,6 +47,8 @@
       "data": {
         "questions": 7,
         "recall_at_5": 0.5476,
+        "recall_at_5_norm": 0.5476,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.7619,
         "mrr": 0.619,
         "ndcg_at_10": 0.5912
@@ -55,11 +65,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.8175295903539445
       },
-      "retrieve_ms": 80.0,
+      "retrieve_ms": 77.0,
       "retrieved": [
         {
           "source": "window",
@@ -131,11 +143,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 66.7,
+      "retrieve_ms": 69.5,
       "retrieved": [
         {
           "source": "window",
@@ -208,11 +222,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.7903864795495061
       },
-      "retrieve_ms": 51.5,
+      "retrieve_ms": 54.1,
       "retrieved": [
         {
           "source": "window",
@@ -285,11 +301,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.3333333333333333,
         "ndcg_at_10": 0.6131471927654584
       },
-      "retrieve_ms": 53.3,
+      "retrieve_ms": 50.9,
       "retrieved": [
         {
           "source": "window",
@@ -361,11 +379,13 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 0.0,
         "mrr": 0.0,
         "ndcg_at_10": 0.0
       },
-      "retrieve_ms": 53.5,
+      "retrieve_ms": 56.6,
       "retrieved": [
         {
           "source": "window",
@@ -437,11 +457,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 56.4,
+      "retrieve_ms": 54.4,
       "retrieved": [
         {
           "source": "window",
@@ -516,11 +538,13 @@
       },
       "scores": {
         "recall_at_5": 0.25,
+        "recall_at_5_norm": 0.25,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.25,
         "mrr": 1.0,
         "ndcg_at_10": 0.3903800499921017
       },
-      "retrieve_ms": 52.5,
+      "retrieve_ms": 51.9,
       "retrieved": [
         {
           "source": "window",
@@ -594,11 +618,13 @@
       },
       "scores": {
         "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 1.0,
         "ndcg_at_10": 0.6364391809889587
       },
-      "retrieve_ms": 54.4,
+      "retrieve_ms": 57.3,
       "retrieved": [
         {
           "source": "window",
@@ -674,11 +700,13 @@
       },
       "scores": {
         "recall_at_5": 0.8,
+        "recall_at_5_norm": 0.8,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.9963770980863702
       },
-      "retrieve_ms": 53.5,
+      "retrieve_ms": 51.0,
       "retrieved": [
         {
           "source": "window",
@@ -752,11 +780,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 0.5,
         "ndcg_at_10": 0.5307212739772434
       },
-      "retrieve_ms": 53.6,
+      "retrieve_ms": 55.2,
       "retrieved": [
         {
           "source": "window",
@@ -830,11 +860,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 1.0,
         "ndcg_at_10": 0.7039180890341347
       },
-      "retrieve_ms": 53.5,
+      "retrieve_ms": 52.4,
       "retrieved": [
         {
           "source": "window",
@@ -907,11 +939,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.8315546295836225
       },
-      "retrieve_ms": 55.8,
+      "retrieve_ms": 56.2,
       "retrieved": [
         {
           "source": "window",
@@ -983,11 +1017,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.3333333333333333,
         "ndcg_at_10": 0.5
       },
-      "retrieve_ms": 54.9,
+      "retrieve_ms": 56.2,
       "retrieved": [
         {
           "source": "window",
@@ -1060,11 +1096,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.9197207891481876
       },
-      "retrieve_ms": 55.2,
+      "retrieve_ms": 55.0,
       "retrieved": [
         {
           "source": "window",
@@ -1136,11 +1174,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.2,
         "ndcg_at_10": 0.38685280723454163
       },
-      "retrieve_ms": 49.2,
+      "retrieve_ms": 51.9,
       "retrieved": [
         {
           "source": "window",
@@ -1212,11 +1252,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 54.2,
+      "retrieve_ms": 52.5,
       "retrieved": [
         {
           "source": "window",
@@ -1288,11 +1330,13 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 1.0,
         "mrr": 0.125,
         "ndcg_at_10": 0.31546487678572877
       },
-      "retrieve_ms": 53.7,
+      "retrieve_ms": 56.6,
       "retrieved": [
         {
           "source": "window",
@@ -1364,11 +1408,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.5,
         "ndcg_at_10": 0.6309297535714575
       },
-      "retrieve_ms": 54.8,
+      "retrieve_ms": 54.7,
       "retrieved": [
         {
           "source": "window",
@@ -1443,11 +1489,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 50.2,
+      "retrieve_ms": 51.6,
       "retrieved": [
         {
           "source": "window",
@@ -1520,11 +1568,13 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 0.5,
         "mrr": 0.16666666666666666,
         "ndcg_at_10": 0.21840743681816419
       },
-      "retrieve_ms": 50.7,
+      "retrieve_ms": 52.7,
       "retrieved": [
         {
           "source": "window",
@@ -1599,11 +1649,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.9828920819566879
       },
-      "retrieve_ms": 55.4,
+      "retrieve_ms": 55.0,
       "retrieved": [
         {
           "source": "window",
@@ -1680,11 +1732,13 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 0.16666666666666666,
         "mrr": 0.16666666666666666,
         "ndcg_at_10": 0.10778915452451095
       },
-      "retrieve_ms": 57.5,
+      "retrieve_ms": 51.8,
       "retrieved": [
         {
           "source": "window",
@@ -1759,11 +1813,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.75,
         "mrr": 0.5,
         "ndcg_at_10": 0.5375811193822124
       },
-      "retrieve_ms": 51.1,
+      "retrieve_ms": 48.8,
       "retrieved": [
         {
           "source": "window",
@@ -1836,6 +1892,8 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 0.5,
         "mrr": 0.1111111111111111,
         "ndcg_at_10": 0.18457569677956817
@@ -1914,11 +1972,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 0.3333333333333333,
         "ndcg_at_10": 0.46927872602275644
       },
-      "retrieve_ms": 56.3,
+      "retrieve_ms": 56.4,
       "retrieved": [
         {
           "source": "window",
@@ -1992,11 +2052,13 @@
       },
       "scores": {
         "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 0.5,
         "ndcg_at_10": 0.4632423659320675
       },
-      "retrieve_ms": 51.6,
+      "retrieve_ms": 52.2,
       "retrieved": [
         {
           "source": "window",
@@ -2070,11 +2132,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 0.5,
         "ndcg_at_10": 0.5307212739772434
       },
-      "retrieve_ms": 57.1,
+      "retrieve_ms": 54.4,
       "retrieved": [
         {
           "source": "window",
@@ -2148,11 +2212,13 @@
       },
       "scores": {
         "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.5,
         "ndcg_at_10": 0.6089343949810362
       },
-      "retrieve_ms": 51.0,
+      "retrieve_ms": 49.5,
       "retrieved": [
         {
           "source": "window",

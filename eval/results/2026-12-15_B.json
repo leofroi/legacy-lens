@@ -10,6 +10,8 @@
     "overall": {
       "questions": 28,
       "recall_at_5": 0.6821,
+      "recall_at_5_norm": 0.6833,
+      "hit_rate_at_5": 0.9286,
       "recall_at_10": 0.7714,
       "mrr": 0.7591,
       "ndcg_at_10": 0.6848
@@ -18,6 +20,8 @@
       "locate": {
         "questions": 7,
         "recall_at_5": 0.9286,
+        "recall_at_5_norm": 0.9286,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.9286,
         "mrr": 0.75,
         "ndcg_at_10": 0.7669
@@ -25,6 +29,8 @@
       "explain": {
         "questions": 7,
         "recall_at_5": 0.9286,
+        "recall_at_5_norm": 0.9286,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.9286,
         "mrr": 1.0,
         "ndcg_at_10": 0.9447
@@ -32,6 +38,8 @@
       "impact": {
         "questions": 7,
         "recall_at_5": 0.3714,
+        "recall_at_5_norm": 0.3762,
+        "hit_rate_at_5": 0.8571,
         "recall_at_10": 0.5143,
         "mrr": 0.5799,
         "ndcg_at_10": 0.4471
@@ -39,6 +47,8 @@
       "data": {
         "questions": 7,
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 0.8571,
         "recall_at_10": 0.7143,
         "mrr": 0.7063,
         "ndcg_at_10": 0.5806
@@ -55,11 +65,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 67.3,
+      "retrieve_ms": 63.9,
       "retrieved": [
         {
           "source": "unit",
@@ -131,11 +143,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 65.2,
+      "retrieve_ms": 65.1,
       "retrieved": [
         {
           "source": "unit",
@@ -208,11 +222,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.5,
         "mrr": 1.0,
         "ndcg_at_10": 0.6131471927654584
       },
-      "retrieve_ms": 52.8,
+      "retrieve_ms": 50.4,
       "retrieved": [
         {
           "source": "unit",
@@ -285,11 +301,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 50.4,
+      "retrieve_ms": 52.7,
       "retrieved": [
         {
           "source": "unit",
@@ -361,11 +379,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 58.6,
+      "retrieve_ms": 54.7,
       "retrieved": [
         {
           "source": "unit",
@@ -437,11 +457,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 58.0,
+      "retrieve_ms": 57.3,
       "retrieved": [
         {
           "source": "unit",
@@ -516,11 +538,13 @@
       },
       "scores": {
         "recall_at_5": 0.25,
+        "recall_at_5_norm": 0.25,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.25,
         "mrr": 0.3333333333333333,
         "ndcg_at_10": 0.19519002499605084
       },
-      "retrieve_ms": 50.5,
+      "retrieve_ms": 51.2,
       "retrieved": [
         {
           "source": "unit",
@@ -594,11 +618,13 @@
       },
       "scores": {
         "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.3333333333333333,
         "mrr": 1.0,
         "ndcg_at_10": 0.46927872602275644
       },
-      "retrieve_ms": 56.2,
+      "retrieve_ms": 55.3,
       "retrieved": [
         {
           "source": "unit",
@@ -674,11 +700,13 @@
       },
       "scores": {
         "recall_at_5": 0.6,
+        "recall_at_5_norm": 0.6,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6,
         "mrr": 1.0,
         "ndcg_at_10": 0.7227265726449519
       },
-      "retrieve_ms": 52.4,
+      "retrieve_ms": 52.3,
       "retrieved": [
         {
           "source": "unit",
@@ -752,11 +780,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 1.0,
         "ndcg_at_10": 0.7039180890341347
       },
-      "retrieve_ms": 54.9,
+      "retrieve_ms": 54.5,
       "retrieved": [
         {
           "source": "unit",
@@ -830,11 +860,13 @@
       },
       "scores": {
         "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 1.0,
         "ndcg_at_10": 0.6049306994552042
       },
-      "retrieve_ms": 55.8,
+      "retrieve_ms": 50.6,
       "retrieved": [
         {
           "source": "unit",
@@ -907,11 +939,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.3333333333333333,
         "ndcg_at_10": 0.5109559939712153
       },
-      "retrieve_ms": 55.0,
+      "retrieve_ms": 52.4,
       "retrieved": [
         {
           "source": "unit",
@@ -983,11 +1017,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.5,
         "ndcg_at_10": 0.6309297535714575
       },
-      "retrieve_ms": 58.2,
+      "retrieve_ms": 55.0,
       "retrieved": [
         {
           "source": "unit",
@@ -1060,11 +1096,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.5,
         "ndcg_at_10": 0.6934264036172708
       },
-      "retrieve_ms": 55.2,
+      "retrieve_ms": 53.2,
       "retrieved": [
         {
           "source": "unit",
@@ -1136,11 +1174,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 0.25,
         "ndcg_at_10": 0.43067655807339306
       },
-      "retrieve_ms": 53.9,
+      "retrieve_ms": 50.1,
       "retrieved": [
         {
           "source": "unit",
@@ -1212,11 +1252,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 53.3,
+      "retrieve_ms": 52.8,
       "retrieved": [
         {
           "source": "unit",
@@ -1288,11 +1330,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 56.5,
+      "retrieve_ms": 54.8,
       "retrieved": [
         {
           "source": "unit",
@@ -1364,11 +1408,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 55.3,
+      "retrieve_ms": 55.1,
       "retrieved": [
         {
           "source": "unit",
@@ -1443,11 +1489,13 @@
       },
       "scores": {
         "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 1.0
       },
-      "retrieve_ms": 54.3,
+      "retrieve_ms": 52.6,
       "retrieved": [
         {
           "source": "unit",
@@ -1520,11 +1568,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.5,
         "mrr": 1.0,
         "ndcg_at_10": 0.6131471927654584
       },
-      "retrieve_ms": 50.2,
+      "retrieve_ms": 52.0,
       "retrieved": [
         {
           "source": "unit",
@@ -1599,11 +1649,13 @@
       },
       "scores": {
         "recall_at_5": 0.75,
+        "recall_at_5_norm": 0.75,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.9438661545147247
       },
-      "retrieve_ms": 55.1,
+      "retrieve_ms": 56.3,
       "retrieved": [
         {
           "source": "unit",
@@ -1680,11 +1732,13 @@
       },
       "scores": {
         "recall_at_5": 0.16666666666666666,
+        "recall_at_5_norm": 0.2,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.16666666666666666,
         "mrr": 0.25,
         "ndcg_at_10": 0.13032376591037065
       },
-      "retrieve_ms": 55.9,
+      "retrieve_ms": 54.9,
       "retrieved": [
         {
           "source": "unit",
@@ -1759,11 +1813,13 @@
       },
       "scores": {
         "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.75,
         "mrr": 0.3333333333333333,
         "ndcg_at_10": 0.4637257479802832
       },
-      "retrieve_ms": 52.5,
+      "retrieve_ms": 52.6,
       "retrieved": [
         {
           "source": "unit",
@@ -1836,11 +1892,13 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 0.5,
         "mrr": 0.14285714285714285,
         "ndcg_at_10": 0.20438239758848611
       },
-      "retrieve_ms": 52.7,
+      "retrieve_ms": 53.3,
       "retrieved": [
         {
           "source": "unit",
@@ -1914,11 +1972,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 0.5,
         "ndcg_at_10": 0.5307212739772434
       },
-      "retrieve_ms": 54.9,
+      "retrieve_ms": 52.7,
       "retrieved": [
         {
           "source": "unit",
@@ -1992,11 +2052,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 1.0,
         "mrr": 1.0,
         "ndcg_at_10": 0.9217868789962071
       },
-      "retrieve_ms": 51.5,
+      "retrieve_ms": 51.1,
       "retrieved": [
         {
           "source": "unit",
@@ -2070,11 +2132,13 @@
       },
       "scores": {
         "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
         "recall_at_10": 0.6666666666666666,
         "mrr": 1.0,
         "ndcg_at_10": 0.6508205185601091
       },
-      "retrieve_ms": 55.7,
+      "retrieve_ms": 53.4,
       "retrieved": [
         {
           "source": "unit",
@@ -2148,11 +2212,13 @@
       },
       "scores": {
         "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
         "recall_at_10": 0.3333333333333333,
         "mrr": 0.1111111111111111,
         "ndcg_at_10": 0.14126697285982898
       },
-      "retrieve_ms": 52.8,
+      "retrieve_ms": 53.3,
       "retrieved": [
         {
           "source": "unit",
