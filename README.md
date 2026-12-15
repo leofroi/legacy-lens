@@ -1,5 +1,7 @@
 # LegacyLens
 
+[![CI](https://github.com/leofroi/legacy-lens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leofroi/legacy-lens/actions/workflows/ci.yml)
+
 > Ask questions about a Classic ASP or VB6 codebase in plain English and get answers that point to the exact file and lines.
 
 Many critical systems still run on Classic ASP and VB6, with no documentation and nobody left who wrote them. LegacyLens indexes that code and answers questions like "where is this checked?" or "what breaks if I change this?", so you can understand it before you migrate it.
