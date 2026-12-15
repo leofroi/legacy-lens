@@ -2,8 +2,8 @@ import pytest
 
 from legacylens.config import Settings
 from legacylens.providers.anthropic_llm import ClaudeClient
-from legacylens.providers.base import Pricing
-from legacylens.providers.factory import build_llm, llm_pricing
+from legacylens.providers.base import Pricing, ProviderError
+from legacylens.providers.factory import build_embedder, build_llm, llm_pricing
 from legacylens.providers.local_llm import LocalLLMClient
 
 
@@ -25,6 +25,25 @@ def test_provider_keys_use_the_vendor_variable_names(monkeypatch: pytest.MonkeyP
     assert settings.anthropic_api_key is not None
     assert settings.anthropic_api_key.get_secret_value() == "anthropic-key"
     assert settings.anthropic_model == "claude-haiku-5-5"
+
+
+@pytest.mark.parametrize("key", [None, "", "   "])
+def test_a_missing_or_empty_voyage_key_fails_with_a_clear_message(
+    monkeypatch: pytest.MonkeyPatch, key: str | None
+) -> None:
+    monkeypatch.delenv("VOYAGE_API_KEY", raising=False)
+    settings = (
+        Settings(_env_file=None) if key is None else Settings(_env_file=None, voyage_api_key=key)
+    )
+
+    with pytest.raises(ProviderError, match=r"VOYAGE_API_KEY is not set in \.env"):
+        build_embedder(settings)
+
+
+def test_a_voyage_key_builds_the_embedder() -> None:
+    embedder = build_embedder(Settings(_env_file=None, voyage_api_key="voyage-key"))
+
+    assert embedder.model == "voyage-code-3"
 
 
 def test_local_llm_is_the_default_and_costs_nothing() -> None:

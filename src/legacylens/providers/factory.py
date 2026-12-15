@@ -13,11 +13,16 @@ from legacylens.providers.voyage import VoyageEmbedder
 
 @lru_cache
 def get_embedder() -> Embedder:
-    settings = get_settings()
-    if settings.voyage_api_key is None:
-        raise ProviderError("VOYAGE_API_KEY is not set (see .env.example)")
+    return build_embedder(get_settings())
+
+
+def build_embedder(settings: Settings) -> Embedder:
+    # `VOYAGE_API_KEY=` in .env arrives as an empty string, not None.
+    key = settings.voyage_api_key.get_secret_value().strip() if settings.voyage_api_key else ""
+    if not key:
+        raise ProviderError("VOYAGE_API_KEY is not set in .env (see .env.example)")
     return VoyageEmbedder(
-        api_key=settings.voyage_api_key.get_secret_value(),
+        api_key=key,
         model=settings.embedding_model,
         dimensions=EMBEDDING_DIMENSIONS,
         requests_per_minute=settings.embedding_requests_per_minute,
