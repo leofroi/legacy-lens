@@ -1,0 +1,1976 @@
+{
+  "config": {
+    "name": "B",
+    "strategy": "units",
+    "embedding_model": "voyage-code-3",
+    "top_k": 10,
+    "min_overlap": 0.5
+  },
+  "metrics": {
+    "overall": {
+      "questions": 24,
+      "recall_at_5": 0.6314,
+      "recall_at_5_norm": 0.6542,
+      "hit_rate_at_5": 0.9167,
+      "recall_at_10": 0.7681,
+      "mrr": 0.7618,
+      "ndcg_at_10": 0.6858
+    },
+    "by_category": {
+      "locate": {
+        "questions": 6,
+        "recall_at_5": 0.8611,
+        "recall_at_5_norm": 0.8611,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.9444,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.9328
+      },
+      "explain": {
+        "questions": 6,
+        "recall_at_5": 0.625,
+        "recall_at_5_norm": 0.625,
+        "hit_rate_at_5": 0.8333,
+        "recall_at_10": 0.7222,
+        "mrr": 0.5972,
+        "ndcg_at_10": 0.5696
+      },
+      "impact": {
+        "questions": 6,
+        "recall_at_5": 0.4285,
+        "recall_at_5_norm": 0.5194,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.5725,
+        "mrr": 0.7556,
+        "ndcg_at_10": 0.5587
+      },
+      "data": {
+        "questions": 6,
+        "recall_at_5": 0.6111,
+        "recall_at_5_norm": 0.6111,
+        "hit_rate_at_5": 0.8333,
+        "recall_at_10": 0.8333,
+        "mrr": 0.6944,
+        "ndcg_at_10": 0.6821
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "locate-08",
+      "category": "locate",
+      "hits": {
+        "Forms/FrmSupplier.frm#cmdSave_Click": 1,
+        "Forms/FrmSupplier.frm#cmdEdit_Click": 2,
+        "Modules/ModulUmum.bas#isDuplicate": null
+      },
+      "scores": {
+        "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.7653606369886217
+      },
+      "retrieve_ms": 65.7,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:716-800",
+          "name": "cmdSave_Click",
+          "score": 0.5892
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:828-895",
+          "name": "cmdEdit_Click",
+          "score": 0.557
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmParfum.frm:933-1012",
+          "name": "cmdSave_Click",
+          "score": 0.5027
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:739-819",
+          "name": "cmdSave_Click",
+          "score": 0.4929
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKategori.frm:630-714",
+          "name": "cmdSave_Click",
+          "score": 0.4758
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:939-1024",
+          "name": "cmdSave_Click",
+          "score": 0.4673
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUser.frm:720-800",
+          "name": "cmdSave_Click",
+          "score": 0.464
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmInput.frm:899-980",
+          "name": "cmdSave_Click",
+          "score": 0.4575
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:868-948",
+          "name": "cmdEdit_Click",
+          "score": 0.4573
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmParfum.frm:1100-1207",
+          "name": "cmdEdit_Click",
+          "score": 0.454
+        }
+      ]
+    },
+    {
+      "id": "locate-09",
+      "category": "locate",
+      "hits": {
+        "Forms/FrmUtama.frm#mn_logout_Click": 1
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 53.0,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmUtama.frm:208-211",
+          "name": "mn_logout_Click",
+          "score": 0.5123
+        },
+        {
+          "source": "unit",
+          "location": "Forms/frmLogin.frm:1-120",
+          "name": "frmLogin.frm",
+          "score": 0.3871
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUtama.frm:1-223",
+          "name": "FrmUtama.frm",
+          "score": 0.3845
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmMasuk.frm:1-628",
+          "name": "FrmMasuk.frm",
+          "score": 0.3608
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUser.frm:1-952",
+          "name": "FrmUser.frm",
+          "score": 0.3568
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmMasuk.frm:609-612",
+          "name": "cmdCancel_Click",
+          "score": 0.3559
+        },
+        {
+          "source": "unit",
+          "location": "Forms/frmLogin.frm:92-115",
+          "name": "cmdOK_Click",
+          "score": 0.3528
+        },
+        {
+          "source": "unit",
+          "location": "Modules/ModulUmum.bas:239-260",
+          "name": "isLogin",
+          "score": 0.3512
+        },
+        {
+          "source": "unit",
+          "location": "Forms/frmLogin.frm:88-90",
+          "name": "awal",
+          "score": 0.3486
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUser.frm:933-936",
+          "name": "cmdCancel_Click",
+          "score": 0.3485
+        }
+      ]
+    },
+    {
+      "id": "locate-10",
+      "category": "locate",
+      "hits": {
+        "post_info.asp#DoAutoMoveEmail": 1,
+        "post_info.asp#page_block_1": 2
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 64.7,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "post_info.asp:1927-1967",
+          "name": "DoAutoMoveEmail",
+          "score": 0.7181
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:529-689",
+          "name": "page_block_1",
+          "score": 0.5824
+        },
+        {
+          "source": "unit",
+          "location": "inc_subscription.asp:170-195",
+          "name": "ProcessSubscriptions",
+          "score": 0.5506
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:374-545",
+          "name": "page_block_1",
+          "score": 0.5471
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:1-2001",
+          "name": "post_info.asp",
+          "score": 0.5396
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:563-647",
+          "name": "Send_Comment_Email",
+          "score": 0.5318
+        },
+        {
+          "source": "unit",
+          "location": "topic.asp:1-381",
+          "name": "topic.asp",
+          "score": 0.5277
+        },
+        {
+          "source": "unit",
+          "location": "cb/forum_cb.asp:1-468",
+          "name": "forum_cb.asp",
+          "score": 0.525
+        },
+        {
+          "source": "unit",
+          "location": "pop_config_help.asp:262-341",
+          "name": "page_block_1",
+          "score": 0.5208
+        },
+        {
+          "source": "unit",
+          "location": "admin_forums.asp:510-557",
+          "name": "subArchiveStuff",
+          "score": 0.5117
+        }
+      ]
+    },
+    {
+      "id": "locate-11",
+      "category": "locate",
+      "hits": {
+        "pop_viewip.asp#DisplayIP": 1
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 55.1,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "pop_viewip.asp:66-98",
+          "name": "DisplayIP",
+          "score": 0.717
+        },
+        {
+          "source": "unit",
+          "location": "pop_viewip.asp:38-64",
+          "name": "page_block_1",
+          "score": 0.6645
+        },
+        {
+          "source": "unit",
+          "location": "pop_viewip.asp:1-99",
+          "name": "pop_viewip.asp",
+          "score": 0.6558
+        },
+        {
+          "source": "unit",
+          "location": "topic.asp:151-262",
+          "name": "page_block_1",
+          "score": 0.5227
+        },
+        {
+          "source": "unit",
+          "location": "post.asp:1340-1487",
+          "name": "page_block_2",
+          "score": 0.5179
+        },
+        {
+          "source": "unit",
+          "location": "topic.asp:255-361",
+          "name": "page_block_1",
+          "score": 0.5004
+        },
+        {
+          "source": "unit",
+          "location": "pop_config_help.asp:189-268",
+          "name": "page_block_1",
+          "score": 0.4995
+        },
+        {
+          "source": "unit",
+          "location": "cb/topic_cb.asp:339-429",
+          "name": "GetFirst",
+          "score": 0.4898
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:809-981",
+          "name": "page_block_1",
+          "score": 0.4897
+        },
+        {
+          "source": "unit",
+          "location": "cb/topic_cb.asp:36-213",
+          "name": "page_block_1",
+          "score": 0.4705
+        }
+      ]
+    },
+    {
+      "id": "locate-12",
+      "category": "locate",
+      "hits": {
+        "inc_func_member.asp#DisplayUsersAge": 1,
+        "inc_func_member.asp#DOBToDate": 6
+      },
+      "scores": {
+        "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8315546295836225
+      },
+      "retrieve_ms": 56.9,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_member.asp:213-219",
+          "name": "DisplayUsersAge",
+          "score": 0.781
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_member.asp:1-230",
+          "name": "inc_func_member.asp",
+          "score": 0.6769
+        },
+        {
+          "source": "unit",
+          "location": "pop_profile.asp:1-1877",
+          "name": "pop_profile.asp",
+          "score": 0.6145
+        },
+        {
+          "source": "unit",
+          "location": "pop_profile.asp:1813-1826",
+          "name": "IsValidBirthDate",
+          "score": 0.6031
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_members.asp:129-220",
+          "name": "page_block_1",
+          "score": 0.5896
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_member.asp:222-229",
+          "name": "DOBToDate",
+          "score": 0.5731
+        },
+        {
+          "source": "unit",
+          "location": "register.asp:372-511",
+          "name": "page_block_1",
+          "score": 0.5605
+        },
+        {
+          "source": "unit",
+          "location": "pop_profile_pending.asp:325-439",
+          "name": "page_block_1",
+          "score": 0.5521
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:548-573",
+          "name": "ReadLastHereDate",
+          "score": 0.5478
+        },
+        {
+          "source": "unit",
+          "location": "pop_config_help.asp:472-556",
+          "name": "page_block_1",
+          "score": 0.5406
+        }
+      ]
+    },
+    {
+      "id": "locate-13",
+      "category": "locate",
+      "hits": {
+        "inc_func_common.asp#ChkMail": 1
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 53.9,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:83-113",
+          "name": "ChkMail",
+          "score": 0.6282
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:1033-1119",
+          "name": "ReplaceURLs",
+          "score": 0.5581
+        },
+        {
+          "source": "unit",
+          "location": "pop_config_help.asp:711-789",
+          "name": "page_block_1",
+          "score": 0.5456
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:116-148",
+          "name": "FormatStr",
+          "score": 0.54
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:939-1039",
+          "name": "ReplaceURLs",
+          "score": 0.5332
+        },
+        {
+          "source": "unit",
+          "location": "inc_profile.asp:621-730",
+          "name": "DisplayProfileForm",
+          "score": 0.5275
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_posting.asp:37-86",
+          "name": "GetKey",
+          "score": 0.5253
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_email.asp:252-281",
+          "name": "page_block_1",
+          "score": 0.525
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:197-200",
+          "name": "extratags",
+          "score": 0.5194
+        },
+        {
+          "source": "unit",
+          "location": "faq.asp:106-207",
+          "name": "page_block_1",
+          "score": 0.5152
+        }
+      ]
+    },
+    {
+      "id": "explain-08",
+      "category": "explain",
+      "hits": {
+        "Modules/ModulUmum.bas#Main": 1,
+        "Forms/frmSplash.frm#Timer_Timer": null,
+        "Forms/frmLogin.frm#Form_Load": 4
+      },
+      "scores": {
+        "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.6713860725233041
+      },
+      "retrieve_ms": 53.1,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Modules/ModulUmum.bas:33-41",
+          "name": "Main",
+          "score": 0.4543
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUser.frm:549-589",
+          "name": "awal",
+          "score": 0.3973
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmParfum.frm:720-764",
+          "name": "awal",
+          "score": 0.3879
+        },
+        {
+          "source": "unit",
+          "location": "Forms/frmLogin.frm:117-120",
+          "name": "Form_Load",
+          "score": 0.3862
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmMasuk.frm:423-461",
+          "name": "awal",
+          "score": 0.3856
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:570-609",
+          "name": "awal",
+          "score": 0.3728
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUser.frm:593-601",
+          "name": "Form_Load",
+          "score": 0.3717
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmMasuk.frm:465-473",
+          "name": "Form_Load",
+          "score": 0.3705
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:547-586",
+          "name": "awal",
+          "score": 0.3704
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKategori.frm:461-500",
+          "name": "awal",
+          "score": 0.3703
+        }
+      ]
+    },
+    {
+      "id": "explain-09",
+      "category": "explain",
+      "hits": {
+        "Modules/model.bas#set_data_masuk": 1
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 52.9,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:2-10",
+          "name": "set_data_masuk",
+          "score": 0.3759
+        },
+        {
+          "source": "unit",
+          "location": "Modules/ModulUmum.bas:443-454",
+          "name": "getStok",
+          "score": 0.3576
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:828-848",
+          "name": "LvDetail_Click",
+          "score": 0.3391
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:861-879",
+          "name": "LvDetail_Click",
+          "score": 0.3321
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:1-1038",
+          "name": "FrmOutput.frm",
+          "score": 0.3257
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:1-519",
+          "name": "model.bas",
+          "score": 0.3113
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmInput.frm:1-1014",
+          "name": "FrmInput.frm",
+          "score": 0.3109
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:80-91",
+          "name": "get_parfum_stok",
+          "score": 0.3095
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:12-32",
+          "name": "cek_valid_stok",
+          "score": 0.3058
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:1-942",
+          "name": "FrmSupplier.frm",
+          "score": 0.3054
+        }
+      ]
+    },
+    {
+      "id": "explain-10",
+      "category": "explain",
+      "hits": {
+        "Forms/FrmMasuk.frm#cmdAdd_Click": null,
+        "Forms/FrmMasuk.frm#cmdEdit_Click": null,
+        "Forms/FrmMasuk.frm#cmdDel_Click": null
+      },
+      "scores": {
+        "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0
+      },
+      "retrieve_ms": 51.0,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmInput.frm:675-688",
+          "name": "tombol_utama",
+          "score": 0.4448
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:677-690",
+          "name": "tombol_utama",
+          "score": 0.4275
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:1-519",
+          "name": "model.bas",
+          "score": 0.4203
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmInput.frm:1-1014",
+          "name": "FrmInput.frm",
+          "score": 0.42
+        },
+        {
+          "source": "unit",
+          "location": "Modules/ModulUmum.bas:166-176",
+          "name": "tombol",
+          "score": 0.4042
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:1-942",
+          "name": "FrmSupplier.frm",
+          "score": 0.391
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmMasuk.frm:1-628",
+          "name": "FrmMasuk.frm",
+          "score": 0.3906
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:1-1038",
+          "name": "FrmOutput.frm",
+          "score": 0.389
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:828-848",
+          "name": "LvDetail_Click",
+          "score": 0.3857
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:700-714",
+          "name": "cmdAdd_Click",
+          "score": 0.3854
+        }
+      ]
+    },
+    {
+      "id": "explain-11",
+      "category": "explain",
+      "hits": {
+        "Forms/FrmKecelakaan.frm#cmdEdit_Click": 1,
+        "Forms/FrmKecelakaan.frm#LvData_Click": 8,
+        "Modules/model.bas#update_parfum_stok": 3,
+        "Modules/model.bas#update_botol_stok": 4
+      },
+      "scores": {
+        "recall_at_5": 0.75,
+        "recall_at_5_norm": 0.75,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.876848805629635
+      },
+      "retrieve_ms": 52.6,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1086-1166",
+          "name": "cmdEdit_Click",
+          "score": 0.4878
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1016-1044",
+          "name": "cmdSave_Click",
+          "score": 0.4713
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:56-66",
+          "name": "update_parfum_stok",
+          "score": 0.4701
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:68-78",
+          "name": "update_botol_stok",
+          "score": 0.4673
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:861-879",
+          "name": "LvDetail_Click",
+          "score": 0.442
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:828-848",
+          "name": "LvDetail_Click",
+          "score": 0.4304
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:127-136",
+          "name": "lv_inventory",
+          "score": 0.4259
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1046-1084",
+          "name": "LvData_Click",
+          "score": 0.4197
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:868-948",
+          "name": "cmdEdit_Click",
+          "score": 0.4155
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmParfum.frm:1100-1207",
+          "name": "cmdEdit_Click",
+          "score": 0.4129
+        }
+      ]
+    },
+    {
+      "id": "explain-12",
+      "category": "explain",
+      "hits": {
+        "inc_func_common.asp#chkUser": 3
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5
+      },
+      "retrieve_ms": 53.8,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_secure.asp:141-336",
+          "name": "chkForumAccess",
+          "score": 0.6665
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_secure.asp:339-421",
+          "name": "chkForumAccessNew",
+          "score": 0.6552
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:894-937",
+          "name": "chkUser",
+          "score": 0.6375
+        },
+        {
+          "source": "unit",
+          "location": "pop_delete.asp:809-843",
+          "name": "chkUser3",
+          "score": 0.6163
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_secure.asp:1-484",
+          "name": "inc_func_secure.asp",
+          "score": 0.6143
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_secure.asp:88-138",
+          "name": "chkDisplayForum",
+          "score": 0.613
+        },
+        {
+          "source": "unit",
+          "location": "pop_delete.asp:773-807",
+          "name": "chkUser5",
+          "score": 0.6087
+        },
+        {
+          "source": "unit",
+          "location": "pop_open.asp:260-293",
+          "name": "chkCanOpen",
+          "score": 0.5958
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:1122-1160",
+          "name": "isAllowedMember",
+          "score": 0.5785
+        },
+        {
+          "source": "unit",
+          "location": "pop_lock.asp:329-362",
+          "name": "chkCanLock",
+          "score": 0.5729
+        }
+      ]
+    },
+    {
+      "id": "explain-13",
+      "category": "explain",
+      "hits": {
+        "pop_subscription.asp#page_block_1": 6,
+        "pop_subscription.asp#DeleteSubscription": null,
+        "pop_subscription.asp#AddSubscription": 4
+      },
+      "scores": {
+        "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 0.25,
+        "ndcg_at_10": 0.36926780146674987
+      },
+      "retrieve_ms": 56.5,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "post_info.asp:1969-1982",
+          "name": "DeleteSubscription",
+          "score": 0.5457
+        },
+        {
+          "source": "unit",
+          "location": "cb/active_cb.asp:235-247",
+          "name": "ForumMemberOptions",
+          "score": 0.5435
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:1984-1998",
+          "name": "AddSubscription",
+          "score": 0.5427
+        },
+        {
+          "source": "unit",
+          "location": "pop_subscription.asp:149-199",
+          "name": "AddSubscription",
+          "score": 0.5422
+        },
+        {
+          "source": "unit",
+          "location": "inc_subscription.asp:197-261",
+          "name": "PullSubscriptions",
+          "score": 0.5394
+        },
+        {
+          "source": "unit",
+          "location": "pop_subscription.asp:40-133",
+          "name": "page_block_1",
+          "score": 0.5353
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:529-689",
+          "name": "page_block_1",
+          "score": 0.5352
+        },
+        {
+          "source": "unit",
+          "location": "inc_subscription.asp:1-336",
+          "name": "inc_subscription.asp",
+          "score": 0.5293
+        },
+        {
+          "source": "unit",
+          "location": "pop_subscription.asp:1-266",
+          "name": "pop_subscription.asp",
+          "score": 0.5263
+        },
+        {
+          "source": "unit",
+          "location": "cb/default_cb.asp:586-610",
+          "name": "ForumMemberOptions",
+          "score": 0.5245
+        }
+      ]
+    },
+    {
+      "id": "impact-08",
+      "category": "impact",
+      "hits": {
+        "Forms/FrmKecelakaan.frm#cmdDel_Click": null,
+        "Forms/FrmKecelakaan.frm#cmdSave_Click": 1,
+        "Modules/ModulUmum.bas#delData": null
+      },
+      "scores": {
+        "recall_at_5": 0.3333333333333333,
+        "recall_at_5_norm": 0.3333333333333333,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.3333333333333333,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.46927872602275644
+      },
+      "retrieve_ms": 53.5,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1016-1044",
+          "name": "cmdSave_Click",
+          "score": 0.4436
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:1-519",
+          "name": "model.bas",
+          "score": 0.4395
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:56-66",
+          "name": "update_parfum_stok",
+          "score": 0.4389
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:68-78",
+          "name": "update_botol_stok",
+          "score": 0.4353
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmInput.frm:739-748",
+          "name": "cek_eksis",
+          "score": 0.4324
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:741-750",
+          "name": "cek_eksis",
+          "score": 0.4132
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:861-879",
+          "name": "LvDetail_Click",
+          "score": 0.4114
+        },
+        {
+          "source": "unit",
+          "location": "Modules/ModulUmum.bas:443-454",
+          "name": "getStok",
+          "score": 0.4113
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:127-136",
+          "name": "lv_inventory",
+          "score": 0.4104
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:349-381",
+          "name": "hapus_unset_kategori",
+          "score": 0.4045
+        }
+      ]
+    },
+    {
+      "id": "impact-09",
+      "category": "impact",
+      "hits": {
+        "Forms/FrmKecelakaan.frm#cmdEdit_Click": null,
+        "Modules/model.bas#get_kecelakaan_total": 1,
+        "Modules/model.bas#show_kecelakaan": 2
+      },
+      "scores": {
+        "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.7653606369886217
+      },
+      "retrieve_ms": 51.5,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:173-187",
+          "name": "get_kecelakaan_total",
+          "score": 0.564
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:287-334",
+          "name": "show_kecelakaan",
+          "score": 0.5218
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmLaporan.frm:1-211",
+          "name": "FrmLaporan.frm",
+          "score": 0.4977
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1016-1044",
+          "name": "cmdSave_Click",
+          "score": 0.4932
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1-1213",
+          "name": "FrmKecelakaan.frm",
+          "score": 0.4893
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:828-833",
+          "name": "set_lv_cari_botol",
+          "score": 0.4866
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:127-136",
+          "name": "lv_inventory",
+          "score": 0.4851
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:1-519",
+          "name": "model.bas",
+          "score": 0.4765
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:861-879",
+          "name": "LvDetail_Click",
+          "score": 0.4723
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:266-285",
+          "name": "paging_kecelakaan",
+          "score": 0.472
+        }
+      ]
+    },
+    {
+      "id": "impact-10",
+      "category": "impact",
+      "hits": {
+        "inc_func_posting.asp#GetKey": 1,
+        "password.asp#page_block_1": null,
+        "register.asp#page_block_1": null,
+        "pop_profile.asp#page_block_1": null,
+        "pop_profile.asp#page_block_2": null
+      },
+      "scores": {
+        "recall_at_5": 0.2,
+        "recall_at_5_norm": 0.2,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.2,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.3391602052736161
+      },
+      "retrieve_ms": 53.6,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_posting.asp:37-86",
+          "name": "GetKey",
+          "score": 0.5521
+        },
+        {
+          "source": "unit",
+          "location": "inc_base.asp:73-83",
+          "name": "page_block_1",
+          "score": 0.4796
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_posting.asp:1-399",
+          "name": "inc_func_posting.asp",
+          "score": 0.4413
+        },
+        {
+          "source": "unit",
+          "location": "inc_base.asp:66-70",
+          "name": "RandomNumber",
+          "score": 0.4397
+        },
+        {
+          "source": "unit",
+          "location": "inc_base.asp:1-85",
+          "name": "inc_base.asp",
+          "score": 0.4383
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_features.asp:1-387",
+          "name": "admin_config_features.asp",
+          "score": 0.3823
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_features.asp:145-214",
+          "name": "page_block_1",
+          "score": 0.3789
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_features.asp:326-386",
+          "name": "page_block_1",
+          "score": 0.3625
+        },
+        {
+          "source": "unit",
+          "location": "inc_sha256.asp:276-278",
+          "name": "Gamma0",
+          "score": 0.3557
+        },
+        {
+          "source": "unit",
+          "location": "inc_sha256.asp:280-282",
+          "name": "Gamma1",
+          "score": 0.3527
+        }
+      ]
+    },
+    {
+      "id": "impact-11",
+      "category": "impact",
+      "hits": {
+        "inc_func_count.asp#doPCount": 5,
+        "inc_func_count.asp#doTCount": 6,
+        "post_info.asp#Go_Result": 7,
+        "pop_moderate.asp#Approve_Hold": null
+      },
+      "scores": {
+        "recall_at_5": 0.25,
+        "recall_at_5_norm": 0.25,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.75,
+        "mrr": 0.2,
+        "ndcg_at_10": 0.4202024810692814
+      },
+      "retrieve_ms": 51.3,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:1-94",
+          "name": "inc_func_count.asp",
+          "score": 0.5563
+        },
+        {
+          "source": "unit",
+          "location": "admin_forums.asp:734-823",
+          "name": "subdoupdates",
+          "score": 0.5529
+        },
+        {
+          "source": "unit",
+          "location": "admin_count.asp:325-471",
+          "name": "page_block_1",
+          "score": 0.5493
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:466-494",
+          "name": "UpdateForum",
+          "score": 0.5482
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:41-46",
+          "name": "doPCount",
+          "score": 0.5397
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:49-54",
+          "name": "doTCount",
+          "score": 0.5341
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:1728-1861",
+          "name": "Go_Result",
+          "score": 0.5139
+        },
+        {
+          "source": "unit",
+          "location": "admin_forums.asp:586-747",
+          "name": "subdoupdates",
+          "score": 0.507
+        },
+        {
+          "source": "unit",
+          "location": "register.asp:746-751",
+          "name": "DoCount",
+          "score": 0.5033
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:496-528",
+          "name": "UpdateTopic",
+          "score": 0.5023
+        }
+      ]
+    },
+    {
+      "id": "impact-12",
+      "category": "impact",
+      "hits": {
+        "post_info.asp#page_block_1": 4,
+        "pop_viewip.asp#DisplayIP": 3,
+        "admin_forums.asp#subArchiveStuff": null
+      },
+      "scores": {
+        "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.4367467095119258
+      },
+      "retrieve_ms": 52.8,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "pop_viewip.asp:1-99",
+          "name": "pop_viewip.asp",
+          "score": 0.5741
+        },
+        {
+          "source": "unit",
+          "location": "pop_viewip.asp:38-64",
+          "name": "page_block_1",
+          "score": 0.5728
+        },
+        {
+          "source": "unit",
+          "location": "pop_viewip.asp:66-98",
+          "name": "DisplayIP",
+          "score": 0.5637
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:809-981",
+          "name": "page_block_1",
+          "score": 0.5458
+        },
+        {
+          "source": "unit",
+          "location": "pop_config_help.asp:189-268",
+          "name": "page_block_1",
+          "score": 0.5402
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_features.asp:145-214",
+          "name": "page_block_1",
+          "score": 0.4986
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:677-818",
+          "name": "page_block_1",
+          "score": 0.474
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:969-1124",
+          "name": "page_block_1",
+          "score": 0.4733
+        },
+        {
+          "source": "unit",
+          "location": "pop_config_help.asp:262-341",
+          "name": "page_block_1",
+          "score": 0.4723
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_features.asp:268-331",
+          "name": "page_block_1",
+          "score": 0.4703
+        }
+      ]
+    },
+    {
+      "id": "impact-13",
+      "category": "impact",
+      "hits": {
+        "Modules/ModulUmum.bas#isDuplicate": 9,
+        "Forms/FrmBotol.frm#cmdSave_Click": 10,
+        "Forms/FrmBotol.frm#cmdEdit_Click": 2,
+        "Forms/FrmKategori.frm#cmdSave_Click": null,
+        "Forms/FrmKategori.frm#cmdEdit_Click": 4,
+        "Forms/FrmParfum.frm#cmdSave_Click": 7,
+        "Forms/FrmParfum.frm#cmdEdit_Click": 5,
+        "Forms/FrmSupplier.frm#cmdSave_Click": 8,
+        "Forms/FrmSupplier.frm#cmdEdit_Click": 1,
+        "Forms/FrmUser.frm#cmdSave_Click": null,
+        "Forms/FrmUser.frm#cmdEdit_Click": 3
+      },
+      "scores": {
+        "recall_at_5": 0.45454545454545453,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.8181818181818182,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.9216017310213246
+      },
+      "retrieve_ms": 54.4,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:828-895",
+          "name": "cmdEdit_Click",
+          "score": 0.473
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:868-948",
+          "name": "cmdEdit_Click",
+          "score": 0.4647
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUser.frm:838-905",
+          "name": "cmdEdit_Click",
+          "score": 0.4612
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKategori.frm:738-799",
+          "name": "cmdEdit_Click",
+          "score": 0.4601
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmParfum.frm:1100-1207",
+          "name": "cmdEdit_Click",
+          "score": 0.459
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1086-1166",
+          "name": "cmdEdit_Click",
+          "score": 0.4243
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmParfum.frm:933-1012",
+          "name": "cmdSave_Click",
+          "score": 0.4137
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:716-800",
+          "name": "cmdSave_Click",
+          "score": 0.4125
+        },
+        {
+          "source": "unit",
+          "location": "Modules/ModulUmum.bas:200-213",
+          "name": "isDuplicate",
+          "score": 0.4094
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:739-819",
+          "name": "cmdSave_Click",
+          "score": 0.4047
+        }
+      ]
+    },
+    {
+      "id": "data-08",
+      "category": "data",
+      "hits": {
+        "Forms/FrmSupplier.frm#cmdSave_Click": 2,
+        "Forms/FrmSupplier.frm#cmdEdit_Click": 5,
+        "Forms/FrmSupplier.frm#cmdDel_Click": 9
+      },
+      "scores": {
+        "recall_at_5": 0.6666666666666666,
+        "recall_at_5_norm": 0.6666666666666666,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.618890676363047
+      },
+      "retrieve_ms": 52.4,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:1-942",
+          "name": "FrmSupplier.frm",
+          "score": 0.5563
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:787-802",
+          "name": "cmdSave_Click",
+          "score": 0.4954
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmUtama.frm:217-219",
+          "name": "mn_supplier_Click",
+          "score": 0.4925
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:716-800",
+          "name": "cmdSave_Click",
+          "score": 0.4859
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:828-895",
+          "name": "cmdEdit_Click",
+          "score": 0.4767
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:700-714",
+          "name": "cmdAdd_Click",
+          "score": 0.4716
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:1-519",
+          "name": "model.bas",
+          "score": 0.4632
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:605-637",
+          "name": "cmdReload_Click",
+          "score": 0.4595
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:897-921",
+          "name": "cmdDel_Click",
+          "score": 0.4588
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmSupplier.frm:547-586",
+          "name": "awal",
+          "score": 0.4434
+        }
+      ]
+    },
+    {
+      "id": "data-09",
+      "category": "data",
+      "hits": {
+        "inc_func_count.asp#doULastPost": 1,
+        "pop_moderate.asp#UpdateUser": 2
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 52.7,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:75-92",
+          "name": "doULastPost",
+          "score": 0.7231
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:530-561",
+          "name": "UpdateUser",
+          "score": 0.6883
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:677-818",
+          "name": "page_block_1",
+          "score": 0.6316
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:548-573",
+          "name": "ReadLastHereDate",
+          "score": 0.6277
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:466-494",
+          "name": "UpdateForum",
+          "score": 0.6188
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:576-598",
+          "name": "UpdateLastHereDate",
+          "score": 0.6162
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:496-528",
+          "name": "UpdateTopic",
+          "score": 0.61
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:1-94",
+          "name": "inc_func_count.asp",
+          "score": 0.5761
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:56-73",
+          "name": "doUCount",
+          "score": 0.5745
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:374-545",
+          "name": "page_block_1",
+          "score": 0.5645
+        }
+      ]
+    },
+    {
+      "id": "data-10",
+      "category": "data",
+      "hits": {
+        "password.asp#page_block_1": 1
+      },
+      "scores": {
+        "recall_at_5": 1.0,
+        "recall_at_5_norm": 1.0,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "retrieve_ms": 58.2,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "password.asp:41-129",
+          "name": "page_block_1",
+          "score": 0.492
+        },
+        {
+          "source": "unit",
+          "location": "password.asp:1-272",
+          "name": "password.asp",
+          "score": 0.4912
+        },
+        {
+          "source": "unit",
+          "location": "password.asp:117-197",
+          "name": "page_block_1",
+          "score": 0.4559
+        },
+        {
+          "source": "unit",
+          "location": "pop_lock.asp:153-264",
+          "name": "page_block_1",
+          "score": 0.449
+        },
+        {
+          "source": "unit",
+          "location": "password.asp:235-271",
+          "name": "ShowForm2",
+          "score": 0.447
+        },
+        {
+          "source": "unit",
+          "location": "pop_profile.asp:1639-1762",
+          "name": "page_block_2",
+          "score": 0.4387
+        },
+        {
+          "source": "unit",
+          "location": "admin_member_search.asp:137-210",
+          "name": "page_block_1",
+          "score": 0.402
+        },
+        {
+          "source": "unit",
+          "location": "pop_open.asp:148-258",
+          "name": "page_block_1",
+          "score": 0.4005
+        },
+        {
+          "source": "unit",
+          "location": "register.asp:151-261",
+          "name": "page_block_1",
+          "score": 0.4
+        },
+        {
+          "source": "unit",
+          "location": "pop_profile.asp:853-952",
+          "name": "page_block_1",
+          "score": 0.3992
+        }
+      ]
+    },
+    {
+      "id": "data-11",
+      "category": "data",
+      "hits": {
+        "admin_config_badwords.asp#page_block_1": 1,
+        "inc_func_common.asp#chkBadWords": 7
+      },
+      "scores": {
+        "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8175295903539445
+      },
+      "retrieve_ms": 57.2,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "admin_config_badwords.asp:42-141",
+          "name": "page_block_1",
+          "score": 0.6734
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_badwords.asp:1-291",
+          "name": "admin_config_badwords.asp",
+          "score": 0.6549
+        },
+        {
+          "source": "unit",
+          "location": "setup.asp:1026-1053",
+          "name": "SetBadWordValue",
+          "score": 0.6447
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_badwords.asp:130-266",
+          "name": "page_block_1",
+          "score": 0.6418
+        },
+        {
+          "source": "unit",
+          "location": "cb/admin_config_badwords_cb.asp:1-47",
+          "name": "admin_config_badwords_cb.asp",
+          "score": 0.6147
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_badwords.asp:252-290",
+          "name": "page_block_1",
+          "score": 0.6141
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_common.asp:203-259",
+          "name": "chkBadWords",
+          "score": 0.6025
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_namefilter.asp:1-324",
+          "name": "admin_config_namefilter.asp",
+          "score": 0.5933
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_namefilter.asp:40-142",
+          "name": "page_block_1",
+          "score": 0.5566
+        },
+        {
+          "source": "unit",
+          "location": "admin_config_namefilter.asp:135-274",
+          "name": "page_block_1",
+          "score": 0.5501
+        }
+      ]
+    },
+    {
+      "id": "data-12",
+      "category": "data",
+      "hits": {
+        "Forms/FrmBotol.frm#cmdSave_Click": 7,
+        "Forms/FrmBotol.frm#cmdEdit_Click": null,
+        "Forms/FrmBotol.frm#cmdDel_Click": null,
+        "Modules/model.bas#update_botol_stok": 6
+      },
+      "scores": {
+        "recall_at_5": 0.0,
+        "recall_at_5_norm": 0.0,
+        "hit_rate_at_5": 0.0,
+        "recall_at_10": 0.5,
+        "mrr": 0.16666666666666666,
+        "ndcg_at_10": 0.2691828628414762
+      },
+      "retrieve_ms": 49.7,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:1-519",
+          "name": "model.bas",
+          "score": 0.5045
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:1-1038",
+          "name": "FrmOutput.frm",
+          "score": 0.4842
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:1-995",
+          "name": "FrmBotol.frm",
+          "score": 0.4796
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmInput.frm:1-1014",
+          "name": "FrmInput.frm",
+          "score": 0.4712
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmLaporan.frm:1-211",
+          "name": "FrmLaporan.frm",
+          "score": 0.4693
+        },
+        {
+          "source": "unit",
+          "location": "Modules/model.bas:68-78",
+          "name": "update_botol_stok",
+          "score": 0.4443
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmBotol.frm:812-842",
+          "name": "cmdSave_Click",
+          "score": 0.4389
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:828-833",
+          "name": "set_lv_cari_botol",
+          "score": 0.4293
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmKecelakaan.frm:1-1213",
+          "name": "FrmKecelakaan.frm",
+          "score": 0.4267
+        },
+        {
+          "source": "unit",
+          "location": "Forms/FrmOutput.frm:795-800",
+          "name": "set_lv_cari_botol",
+          "score": 0.4265
+        }
+      ]
+    },
+    {
+      "id": "data-13",
+      "category": "data",
+      "hits": {
+        "topic.asp#page_block_1": 2,
+        "admin_forums.asp#subArchiveStuff": null
+      },
+      "scores": {
+        "recall_at_5": 0.5,
+        "recall_at_5_norm": 0.5,
+        "hit_rate_at_5": 1.0,
+        "recall_at_10": 0.5,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.38685280723454163
+      },
+      "retrieve_ms": 55.4,
+      "retrieved": [
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:41-46",
+          "name": "doPCount",
+          "score": 0.6146
+        },
+        {
+          "source": "unit",
+          "location": "topic.asp:38-168",
+          "name": "page_block_1",
+          "score": 0.5945
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:49-54",
+          "name": "doTCount",
+          "score": 0.5809
+        },
+        {
+          "source": "unit",
+          "location": "topic.asp:151-262",
+          "name": "page_block_1",
+          "score": 0.5507
+        },
+        {
+          "source": "unit",
+          "location": "inc_func_count.asp:1-94",
+          "name": "inc_func_count.asp",
+          "score": 0.547
+        },
+        {
+          "source": "unit",
+          "location": "pop_moderate.asp:496-528",
+          "name": "UpdateTopic",
+          "score": 0.542
+        },
+        {
+          "source": "unit",
+          "location": "register.asp:746-751",
+          "name": "DoCount",
+          "score": 0.5364
+        },
+        {
+          "source": "unit",
+          "location": "topic.asp:1-381",
+          "name": "topic.asp",
+          "score": 0.5169
+        },
+        {
+          "source": "unit",
+          "location": "admin_count.asp:1-481",
+          "name": "admin_count.asp",
+          "score": 0.51
+        },
+        {
+          "source": "unit",
+          "location": "post_info.asp:677-818",
+          "name": "page_block_1",
+          "score": 0.5062
+        }
+      ]
+    }
+  ]
+}
