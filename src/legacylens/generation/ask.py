@@ -4,7 +4,7 @@ Every question is logged in query_logs with what was retrieved, timings, tokens 
 """
 
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -20,7 +20,7 @@ from legacylens.generation.prompt import (
     build_prompt,
     fit_to_budget,
 )
-from legacylens.providers.base import Embedder, LLMClient, Pricing
+from legacylens.providers.base import Completion, Embedder, LLMClient, Pricing
 from legacylens.retrieval.vector import Chunk, Strategy, vector_search
 
 
@@ -46,6 +46,39 @@ class AskResult:
     config: dict[str, object] = field(default_factory=dict)
 
 
+@dataclass
+class Generated:
+    """One answer, from retrieval to verified citations. Shared by /ask and the evaluation."""
+
+    answer: str
+    citations: list[Citation]
+    retrieved: list[Chunk]
+    chunks: list[Chunk]
+    """The retrieved fragments that fit the prompt budget, sent to the model in rank order."""
+    completion: Completion
+    timings_ms: dict[str, float]
+
+
+def generate(
+    session: Session,
+    repo_id: int,
+    question: str,
+    query_vector: Sequence[float],
+    strategy: Strategy,
+    k: int,
+    llm: LLMClient,
+) -> Generated:
+    timings: dict[str, float] = {}
+    with _timer(timings, "retrieve"):
+        retrieved = vector_search(session, repo_id, query_vector, strategy, k)
+    chunks = fit_to_budget(question, retrieved, prompt_budget(llm))
+    with _timer(timings, "generate"):
+        completion = llm.complete(SYSTEM_PROMPT, build_prompt(question, chunks))
+    answer = REFUSAL_ANSWER if completion.stop_reason == "refusal" else completion.text
+    citations = verify_citations(answer, chunks, indexed_last_lines(session, repo_id))
+    return Generated(answer, citations, retrieved, chunks, completion, timings)
+
+
 def ask(
     session: Session,
     repo_name: str,
@@ -66,15 +99,12 @@ def ask(
 
     with _timer(timings, "embed_query"):
         query = embedder.embed([question], "query")
-    with _timer(timings, "retrieve"):
-        retrieved = vector_search(session, repo_id, query.vectors[0], strategy, k)
-    budget = prompt_budget(llm)
-    chunks = fit_to_budget(question, retrieved, budget)
-    with _timer(timings, "generate"):
-        completion = llm.complete(SYSTEM_PROMPT, build_prompt(question, chunks))
+    generated = generate(session, repo_id, question, query.vectors[0], strategy, k, llm)
+    timings |= generated.timings_ms
     timings["total"] = _ms_since(started)
 
-    answer = REFUSAL_ANSWER if completion.stop_reason == "refusal" else completion.text
+    answer, chunks, retrieved = generated.answer, generated.chunks, generated.retrieved
+    completion = generated.completion
     cost = embedding_pricing.cost(query.tokens) + llm_pricing.cost(
         completion.input_tokens, completion.output_tokens
     )
@@ -86,7 +116,7 @@ def ask(
         "llm_model": llm.model,
         "embedding_tokens": query.tokens,
         "stop_reason": completion.stop_reason,
-        "prompt_budget_tokens": budget,
+        "prompt_budget_tokens": prompt_budget(llm),
         "chunks_dropped": len(retrieved) - len(chunks),
     }
     log = QueryLog(
@@ -112,7 +142,7 @@ def ask(
 
     return AskResult(
         answer=answer,
-        citations=verify_citations(answer, chunks, indexed_last_lines(session, repo_id)),
+        citations=generated.citations,
         chunks=chunks,
         chunks_dropped=len(retrieved) - len(chunks),
         timings_ms=timings,

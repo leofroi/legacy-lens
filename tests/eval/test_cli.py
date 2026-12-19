@@ -1,9 +1,10 @@
-"""The held-out test set is only scored with --final (DESIGN.md §8.1)."""
+"""The held-out test set is only scored with --final, and never answered (DESIGN.md §8.1)."""
 
 from pathlib import Path
 
 import pytest
 
+from legacylens.config import Settings
 from legacylens.eval import __main__ as cli
 
 
@@ -60,3 +61,37 @@ def test_run_uses_golden_by_default(workdir: Path, monkeypatch: pytest.MonkeyPat
 
     assert cli.main(["run", "--config", "A"]) == 0
     assert seen == {"golden": cli.DEFAULT_GOLDEN, "output": cli.DEFAULT_OUTPUT}
+
+
+@pytest.mark.parametrize("option", [["--golden", "eval/heldout.jsonl"], ["--final"]])
+def test_answer_has_no_way_to_read_the_held_out_set(workdir: Path, option: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["answer", "--config", "B", *option])
+
+
+def test_answer_reads_the_development_set(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[Path] = []
+    monkeypatch.setattr(cli, "answer", lambda golden, configs, output: seen.append(golden) or 0)
+
+    assert cli.main(["answer", "--config", "B"]) == 0
+    assert seen == [cli.DEFAULT_GOLDEN]
+
+
+def test_answer_only_uses_the_local_model(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cli, "get_settings", lambda: Settings(llm_provider="anthropic"))
+
+    assert cli.main(["answer", "--config", "B"]) == 1
+    assert "LEGACYLENS_LLM_PROVIDER=local" in capsys.readouterr().out
+
+
+def test_answer_needs_committed_code(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The saved commit must be the code that produced the answers.
+    monkeypatch.setattr(cli, "get_settings", lambda: Settings(llm_provider="local"))
+    monkeypatch.setattr(cli, "_git", lambda *args: " M src/legacylens/generation/prompt.py")
+
+    assert cli.main(["answer", "--config", "B"]) == 1
+    assert "uncommitted" in capsys.readouterr().out

@@ -302,6 +302,17 @@ Con cada puntaje se guarda el modelo que informa la API: Google puede redirigir 
 
 Comando: `python -m legacylens.eval run --config <X>`. Genera `eval/results/<fecha>_<config>.json` y la tabla markdown para el README. Los números se publican como salgan, incluso si alguna técnica no mejora. Eso también es un hallazgo.
 
+### 8.4 Respuestas guardadas
+Las respuestas se generan una sola vez y se guardan; el juez y las etiquetas humanas puntúan ese mismo archivo. Comando: `python -m legacylens.eval answer --config <X>`, que escribe `eval/answers/<fecha>_<config>.json`.
+
+- **Aparte de `run`:** medir la recuperación tarda segundos y generar puede tardar horas. Así, generar respuestas no reescribe los resultados de recuperación.
+- **Mismo camino que `/ask`** (misma función, mismo `k` por defecto): se mide lo que recibe un usuario. Las métricas de recuperación, en cambio, miran los primeros 10.
+- **Solo el set de desarrollo y el modelo local:** el comando no tiene opción para leer otro archivo de preguntas, y se niega a correr con un proveedor pago.
+- **El encabezado** guarda la config, el modelo, los límites de tokens y el commit del código. Por eso no corre con cambios sin commitear en `src/`, y ese commit no se reescribe después.
+- **Se guarda después de cada respuesta:** si se corta, el mismo comando sigue donde quedó, solo con la misma configuración. Un archivo completo no se regenera.
+- **Los fragmentos se guardan por ubicación y hash, no con su contenido:** el código es de los repos de ejemplo, con su propia licencia. El juez lo lee del índice y tiene que verificar el hash.
+- **Métricas:** % de citas en cada estado (§7), % de respuestas sin citas y latencia p50/p95. El % de citas válidas va siempre con el de respuestas sin citas: un modelo que casi no cita podría tener 100% de citas válidas.
+
 ## 9. API (borrador)
 
 | Método | Ruta | Qué hace |

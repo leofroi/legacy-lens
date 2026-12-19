@@ -1,23 +1,34 @@
-"""CLI: python -m legacylens.eval find REPO TEXT | validate | run --config A B [--final]"""
+"""CLI: python -m legacylens.eval find REPO TEXT | validate | run --config A B [--final]
+| answer --config B"""
 
 import argparse
+import subprocess
 from collections import Counter
 from datetime import date
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from legacylens.config import get_settings
 from legacylens.db.session import get_engine
+from legacylens.eval.answers import (
+    AnswersError,
+    answer_questions,
+    answer_table,
+    load_answers,
+    summarize_answers,
+)
 from legacylens.eval.golden import GoldenError, find_units, load_golden, resolve_targets
 from legacylens.eval.run import CONFIGS, evaluate_retrieval, markdown_table, write_result
 from legacylens.providers.base import ProviderError
-from legacylens.providers.factory import get_embedder
+from legacylens.providers.factory import get_embedder, get_llm
 from legacylens.retrieval.vector import NoEmbeddingsError
 
 DEFAULT_GOLDEN = Path("eval/golden.jsonl")
 HELDOUT = Path("eval/heldout.jsonl")
 """Test questions kept apart from tuning: scored once, at the end, with --final."""
 DEFAULT_OUTPUT = Path("eval/results")
+DEFAULT_ANSWERS = Path("eval/answers")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--output", type=Path, help=f"default: {DEFAULT_OUTPUT}")
     for command in (validate, run):
         command.add_argument("--golden", type=Path, help=f"default: {DEFAULT_GOLDEN}")
+    # No --golden or --final: only the development set is answered.
+    answer_cmd = commands.add_parser(
+        "answer", help="answer the development questions with the local model and save them"
+    )
+    answer_cmd.add_argument("--config", nargs="+", choices=sorted(CONFIGS), required=True)
+    answer_cmd.add_argument("--output", type=Path, default=DEFAULT_ANSWERS)
     find = commands.add_parser("find", help="look up unit ids by file or procedure name")
     find.add_argument("repo")
     find.add_argument("text")
@@ -47,6 +64,9 @@ def main(argv: list[str] | None = None) -> int:
             for unit in find_units(session, args.repo, args.text):
                 print(f"{unit.unit_id}  (lines {unit.start_line}-{unit.end_line})")
         return 0
+
+    if args.command == "answer":
+        return answer(DEFAULT_GOLDEN, args.config, args.output)
 
     final = args.command == "run" and args.final
     golden: Path = args.golden or (HELDOUT if final else DEFAULT_GOLDEN)
@@ -98,6 +118,50 @@ def score(golden: Path, configs: list[str], output: Path) -> int:
     print()
     print(markdown_table(results))
     return 0
+
+
+def answer(golden: Path, configs: list[str], output: Path) -> int:
+    """Generate and save the answers that the judge and the human labels will score."""
+    settings = get_settings()
+    if settings.llm_provider != "local":
+        print("Answers are generated with the local model: set LEGACYLENS_LLM_PROVIDER=local.")
+        return 1
+    if _git("status", "--porcelain", "--", "src", "uv.lock", str(golden)):
+        print("There are uncommitted changes in src, uv.lock or the questions: commit them first,")
+        print("so that the commit saved with the answers is the code that produced them.")
+        return 1
+    commit = _git("rev-parse", "HEAD")
+    try:
+        questions = load_golden(golden)
+        with Session(get_engine()) as session:
+            for config in configs:
+                path = answer_questions(
+                    session,
+                    config,
+                    questions,
+                    get_embedder(),
+                    get_llm(),
+                    k=settings.retrieval_k,
+                    folder=output,
+                    day=date.today(),
+                    commit=commit,
+                    report=lambda line: print(line, flush=True),
+                )
+                print(f"Saved {path}\n")
+                print(answer_table(config, summarize_answers(load_answers(path)["answers"])))
+            session.commit()  # keeps the question vectors cached
+    except (GoldenError, AnswersError, NoEmbeddingsError) as exc:
+        print(f"{type(exc).__name__}: {exc}")
+        return 1
+    except ProviderError as exc:
+        print(f"{type(exc).__name__}: {exc}\nAnswers so far are saved: run again to resume.")
+        return 1
+    return 0
+
+
+def _git(*args: str) -> str:
+    done = subprocess.run(["git", *args], capture_output=True, text=True, check=True)
+    return done.stdout.strip()
 
 
 if __name__ == "__main__":

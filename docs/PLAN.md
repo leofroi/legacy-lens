@@ -64,7 +64,7 @@ Las unidades incluyen las partes de unidades grandes (72 unidades partidas). Los
 - [ ] Juez LLM (Gemini) de fidelidad y corrección, validado contra 30 respuestas etiquetadas a mano.
 - [ ] Reportar en el README el acuerdo juez-humano con su tamaño de muestra (n = 30).
 - [x] Verificación de citas por código. (estados y reglas en DESIGN.md §7; el % de citas válidas se suma a `eval run` junto con la generación)
-- [ ] Comando `python -m legacylens.eval run --config A B` → JSON + tabla markdown. (recuperación lista, con `find` y `validate` para escribir las preguntas; falta generación y juez)
+- [ ] Comando `python -m legacylens.eval run --config A B` → JSON + tabla markdown. (recuperación lista, con `find` y `validate` para escribir las preguntas; respuestas con `eval answer`, en `eval/answers/`, DESIGN.md §8.4; falta el juez)
 - [ ] Correr las configs A y B y guardar los resultados.
 
 **Listo cuando:** hay una tabla con A vs. B y se puede reproducir con un comando.

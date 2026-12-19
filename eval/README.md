@@ -26,6 +26,27 @@ uv run python -m legacylens.eval validate --golden eval/heldout.jsonl  # check t
 uv run python -m legacylens.eval run --config A B --final    # once, at the end: eval/results/final/
 ```
 
+## Saved answers
+
+```bash
+uv run python -m legacylens.eval answer --config B           # answer with the local model
+```
+
+Answers the development questions the same way `POST /ask` does and saves them to
+`eval/answers/<date>_<config>.json`, with the config, the model, the date and the commit of the
+code. The judge and the human labels score that file, so nothing is generated twice. It saves
+after each answer: if it stops, run it again to resume. A finished file is never generated again.
+
+Fragments are stored by location and SHA-256, without their code, which belongs to the sample
+repositories.
+
+The table it prints reports, per category, the share of answers that cite nothing, the share of
+citations that are `verified`, `not_in_context` or `invalid`
+([docs/DESIGN.md §7](../docs/DESIGN.md)), and the p50 and p95 latency. Read the verified share
+together with the answers that cite nothing.
+
+## Writing questions
+
 Write questions from the code, before looking at what the search returns for them, and do not
 change them afterwards to improve the numbers.
 
