@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from legacylens.config import get_settings
 from legacylens.db.session import get_engine
 from legacylens.generation.ask import RepositoryNotFoundError, ask
+from legacylens.generation.citations import CitationStatus
 from legacylens.providers.base import Embedder, LLMClient, ProviderError
 from legacylens.providers.factory import embedding_pricing, get_embedder, get_llm, llm_pricing
 from legacylens.retrieval.vector import NoEmbeddingsError
@@ -43,10 +44,12 @@ class AskRequest(BaseModel):
 
 
 class CitationOut(BaseModel):
-    path: str
-    start_line: int
-    end_line: int
-    in_context: bool
+    cited_path: str
+    path: str | None
+    start_line: int | None
+    end_line: int | None
+    status: CitationStatus
+    normalized: bool
 
 
 class ChunkOut(BaseModel):
@@ -70,6 +73,9 @@ class TokensOut(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     citations: list[CitationOut]
+    """Every citation in the answer, checked by code. The answer itself is never changed."""
+    no_citations: bool
+    """True if the answer cites nothing."""
     chunks: list[ChunkOut]
     """Fragments sent to the model, in rank order."""
     chunks_dropped: int
@@ -112,6 +118,7 @@ def ask_question(
     return AskResponse(
         answer=result.answer,
         citations=[CitationOut(**vars(c)) for c in result.citations],
+        no_citations=not result.citations,
         chunks=[
             ChunkOut(
                 source=c.source,

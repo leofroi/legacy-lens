@@ -234,13 +234,21 @@ Notas:
 
 Cada etapa es configurable por flag, para poder correr la matriz de evaluación.
 
-**Línea base (etapa 2):** solo el paso 2, con k = 8 fragmentos por defecto, sobre unidades (config B) o ventanas fijas (config A), elegido con `strategy` en `POST /ask`. Las citas de la respuesta se comparan con los fragmentos recuperados (`in_context`); la verificación completa contra el código llega con la evaluación.
+**Línea base (etapa 2):** solo el paso 2, con k = 8 fragmentos por defecto, sobre unidades (config B) o ventanas fijas (config A), elegido con `strategy` en `POST /ask`. Las citas de la respuesta se verifican por código desde la etapa 3 (ver §7).
 
 ## 7. Generación
 
 - El prompt incluye los fragmentos numerados con `archivo:línea-línea` y exige citar en formato `[archivo:inicio-fin]`.
 - **Presupuesto de tokens (desde la etapa 2):** cada cliente de LLM declara su contexto y lo que reserva para la respuesta. El prompt (system incluido) puede usar el 90% de lo que queda; los fragmentos entran por orden de relevancia y se corta en el primero que no entra, sin promover uno menos relevante más chico. Los tokens se estiman con 3 caracteres por token (medido con `qwen2.5-coder` sobre los repos de ejemplo: entre 2,9 y 3,7). Lo que queda afuera se registra (`chunks_dropped` en la respuesta, `in_prompt` por fragmento en `query_logs`). Motivo: Ollama recorta en silencio los prompts más largos que su contexto, sacando texto del medio sin importar la relevancia; con Claude el tope (32k) es un límite de costo, no del modelo.
-- **Verificación de citas:** después de generar, se comprueba con código que cada cita corresponda a un fragmento recuperado y que las líneas existan. Las citas inválidas se marcan en la respuesta.
+- **Verificación de citas (desde la etapa 3):** después de generar, se comprueba con código cada cita contra el índice y contra los fragmentos enviados al modelo. `/ask` devuelve el resultado junto a la respuesta, sin cambiarla ni rechazarla (eso es de la etapa 7). Cada cita lleva un `status`:
+  - `verified`: todas las líneas citadas se le enviaron al modelo, en uno o más fragmentos.
+  - `not_in_context`: el archivo y las líneas existen, pero no se enviaron completas.
+  - `invalid`: la ruta no existe o es ambigua, o las líneas no existen en el archivo.
+  - Una ruta acortada que coincide con un solo archivo del índice se completa y se marca `normalized: true`. Es un campo aparte del estado porque una cita puede estar acortada y, además, verificada o fuera de contexto. Se comparan carpetas completas, sin distinguir mayúsculas ni `\` de `/`; una coincidencia exacta tiene prioridad.
+  - Una cita sin líneas (`[archivo.asp]`) solo afirma el archivo: es `verified` si se envió cualquier fragmento suyo. Las líneas quedan en `null`, lo que muestra que es menos precisa.
+  - Un `file_summary` abarca todo el archivo pero solo contiene una descripción: no verifica citas a líneas de código, salvo la de su propio encabezado.
+  - `no_citations: true` si la respuesta no cita nada.
+  - `verified` dice que el modelo recibió esas líneas, no que respalden lo que afirma: eso lo mide el juez (§8.2).
 - Si la recuperación no trae nada relevante (score del reranker bajo un umbral), la respuesta dice "no encontré evidencia en el código" en vez de inventar.
 
 ### Modernización (`POST /modernize`)

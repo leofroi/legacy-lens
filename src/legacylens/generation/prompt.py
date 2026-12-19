@@ -1,12 +1,6 @@
-"""Prompt with numbered, located fragments, and the citations found in the answer.
+"""Prompt with numbered, located fragments, cut to the model's context budget."""
 
-Full citation verification (do the cited lines exist and say what the answer claims?) comes
-with the evaluation in stage 3; here a citation is only checked against what was retrieved.
-"""
-
-import re
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 from legacylens.retrieval.vector import Chunk
 
@@ -23,17 +17,6 @@ fragment.
 - Answer in the language of the question. Be concise."""
 
 REFUSAL_ANSWER = "The model declined to answer this question."
-
-_CITATION = re.compile(r"\[([^\[\]\s:]+):(\d+)(?:-(\d+))?\]")
-
-
-@dataclass(frozen=True)
-class Citation:
-    path: str
-    start_line: int
-    end_line: int
-    in_context: bool
-    """True if the cited lines fall inside a fragment that was sent to the model."""
 
 
 def build_prompt(question: str, chunks: Sequence[Chunk]) -> str:
@@ -69,19 +52,3 @@ def fit_to_budget(question: str, chunks: Sequence[Chunk], budget_tokens: int) ->
             break
         kept.append(chunk)
     return kept
-
-
-def extract_citations(answer: str, chunks: Sequence[Chunk]) -> list[Citation]:
-    citations: list[Citation] = []
-    seen: set[tuple[str, int, int]] = set()
-    for match in _CITATION.finditer(answer):
-        path, start = match.group(1), int(match.group(2))
-        end = int(match.group(3) or start)
-        if (path, start, end) in seen:
-            continue
-        seen.add((path, start, end))
-        in_context = any(
-            c.path == path and c.start_line <= start <= end <= c.end_line for c in chunks
-        )
-        citations.append(Citation(path, start, end, in_context))
-    return citations

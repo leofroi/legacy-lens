@@ -56,12 +56,15 @@ def test_answer_has_citations_chunks_timings_and_cost(
     assert "SaveOrder" in top["content"]
     assert body["citations"] == [
         {
+            "cited_path": top["path"],
             "path": top["path"],
             "start_line": top["start_line"],
             "end_line": top["end_line"],
-            "in_context": True,
+            "status": "verified",
+            "normalized": False,
         }
     ]
+    assert body["no_citations"] is False
     assert set(body["timings_ms"]) == {"embed_query", "retrieve", "generate", "total"}
     assert body["tokens"]["input"] > 0
     assert body["cost_usd"] > 0
@@ -95,7 +98,61 @@ def test_windows_strategy_returns_window_chunks(api: TestClient) -> None:
     ).json()
 
     assert {c["source"] for c in body["chunks"]} == {"window"}
-    assert body["citations"][0]["in_context"]
+    assert body["citations"][0]["status"] == "verified"
+
+
+def test_citations_are_verified_without_changing_the_answer(
+    api: TestClient, llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # admin/report.asp is the only report.asp in the index; orders.asp exists but has no
+    # line 9999; payments.asp does not exist.
+    answer = "See [report.asp:1], [orders.asp:9999] and [payments.asp:1-5]."
+    monkeypatch.setattr(
+        llm, "complete", lambda system, prompt: Completion(answer, 100, 10, "end_turn")
+    )
+
+    body = api.post("/ask", json={"question": "SaveOrder total", "repo": "shop", "k": 1}).json()
+
+    assert body["answer"] == answer
+    assert body["no_citations"] is False
+    assert [(c["path"], c["status"], c["normalized"]) for c in body["citations"]] == [
+        ("admin/report.asp", "not_in_context", True),
+        ("orders.asp", "invalid", False),
+        (None, "invalid", False),
+    ]
+
+
+def test_answer_without_citations_is_flagged(
+    api: TestClient, llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        llm,
+        "complete",
+        lambda system, prompt: Completion("It is in orders.asp.", 100, 10, "end_turn"),
+    )
+
+    body = api.post("/ask", json={"question": "Where is SaveOrder?", "repo": "shop"}).json()
+
+    assert body["citations"] == []
+    assert body["no_citations"] is True
+
+
+def test_citations_are_not_resolved_against_other_repositories(
+    api: TestClient,
+    db_session: Session,
+    llm: FakeLLM,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    shutil.copytree(FIXTURES / "vb6", tmp_path / "vb6shop")
+    ingest_repository(db_session, tmp_path / "vb6shop")
+    monkeypatch.setattr(
+        llm, "complete", lambda system, prompt: Completion("[FrmOrders.frm:1]", 100, 10, "end_turn")
+    )
+
+    body = api.post("/ask", json={"question": "Where is SaveOrder?", "repo": "shop"}).json()
+
+    assert body["citations"][0]["status"] == "invalid"
 
 
 def test_unknown_repository_is_404(api: TestClient) -> None:

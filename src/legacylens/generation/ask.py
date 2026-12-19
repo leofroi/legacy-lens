@@ -13,12 +13,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from legacylens.db.models import QueryLog, Repository
+from legacylens.generation.citations import Citation, indexed_last_lines, verify_citations
 from legacylens.generation.prompt import (
     REFUSAL_ANSWER,
     SYSTEM_PROMPT,
-    Citation,
     build_prompt,
-    extract_citations,
     fit_to_budget,
 )
 from legacylens.providers.base import Embedder, LLMClient, Pricing
@@ -113,7 +112,7 @@ def ask(
 
     return AskResult(
         answer=answer,
-        citations=extract_citations(answer, chunks),
+        citations=verify_citations(answer, chunks, indexed_last_lines(session, repo_id)),
         chunks=chunks,
         chunks_dropped=len(retrieved) - len(chunks),
         timings_ms=timings,

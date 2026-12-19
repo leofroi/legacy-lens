@@ -100,7 +100,7 @@ Correct, with a valid citation.
 
 > The app checks the user name and password when someone logs in in the `cmdOK_Click` event handler of the `frmLogin` form [frmLogin.frm:92-115]. This handler calls the `isLogin` function with the user name and password from the form's text boxes.
 
-Correct. The citation points to the right lines, but the model shortened the path (`frmLogin.frm` instead of `Forms/frmLogin.frm`), so it could not be matched to the retrieved code.
+Correct. The model shortened the path (`frmLogin.frm` instead of `Forms/frmLogin.frm`). Only one indexed file matches, so the citation check completes the path and reports the citation as `verified`, with `normalized: true`.
 
 **"If I change how perfume stock is updated in the database, which screens are affected?"** (VB6, 72 s)
 
@@ -184,7 +184,7 @@ Answer quality (faithfulness and correctness, scored by an LLM judge checked aga
 **Other limitations:**
 
 - **Slow local answers.** `qwen2.5-coder:7b` does not fit entirely in a 6 GB GPU: an answer takes about a minute, and the first one several minutes. `LEGACYLENS_LOCAL_LLM_TIMEOUT_S` (600 s by default) sets how long to wait.
-- **Citations are not enforced yet.** The model sometimes shortens paths or cites nothing; v1 reports whether each citation matches a retrieved fragment, but does not reject or retry.
+- **Citations are checked, not enforced.** Code labels each citation as `verified`, `not_in_context` or `invalid`, completes shortened paths when only one file matches, and flags answers that cite nothing. It does not reject or retry them. `verified` means the model was given those lines, not that they support the claim.
 - **Call resolution is heuristic.** Calls are matched by name, so duplicated names and dynamic `Execute` can be resolved wrongly; each edge stores a confidence.
 - **Small evaluation set.** 6 to 7 questions per category; differences under about 0.15 in a category can be noise, as the dev vs. test comparison shows.
 - **The test set has been seen once.** Configs C to F will also be scored on it, but only by their averages; per-question test results are not used for tuning.
