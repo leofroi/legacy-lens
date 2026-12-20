@@ -189,7 +189,7 @@ All 43 citations are `verified` (14 by path, 29 by number), but that number alon
 
 ### Not measured yet
 
-Answer quality (faithfulness and correctness, scored by an LLM judge checked against 30 hand-labeled answers).
+Answer quality (faithfulness and correctness, scored by an LLM judge checked against 28 hand-labeled answers: every config B answer to the development set).
 
 ## Limitations
 

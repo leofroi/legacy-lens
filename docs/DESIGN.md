@@ -286,11 +286,11 @@ Es lo que vuelve el proyecto creíble. **Se arma la línea base antes de optimiz
 
 **Por qué tres variantes del top 5:** Recall@5 divide los relevantes encontrados por todos los relevantes, así que una pregunta con 11 unidades no puede pasar de 5/11 aunque la búsqueda sea perfecta. El Recall@5 normalizado divide por `min(5, relevantes)` y no tiene ese techo; con 5 relevantes o menos coincide con Recall@5. El hit rate@5 vale 1 si aparece al menos un relevante en el top 5: dice si el modelo tiene por dónde empezar, no si tiene todo.
 
-**Validación del juez:** 30 respuestas se etiquetan a mano, sin ver antes el puntaje del juez (Gemini, ver §12). El README reporta el acuerdo juez-humano **junto con el tamaño de la muestra (n = 30)** y su intervalo de confianza, porque con 30 casos el margen es amplio. Si el acuerdo es bajo, se ajusta el prompt del juez; en ese caso se informa también el acuerdo inicial, ya que el nuevo se mide sobre las mismas etiquetas que guiaron el ajuste.
+**Validación del juez:** se etiquetan a mano 28 respuestas, que son todas las de la config B en el set de desarrollo (§8.4), sin ver antes el puntaje del juez (Gemini, ver §12). El README reporta el acuerdo juez-humano **junto con el tamaño de la muestra (n = 28)** y su intervalo de confianza, porque con 28 casos el margen es amplio. Si el acuerdo es bajo, se ajusta el prompt del juez; en ese caso se informa también el acuerdo inicial, ya que el nuevo se mide sobre las mismas etiquetas que guiaron el ajuste.
 
 Con cada puntaje se guarda el modelo que informa la API: Google puede redirigir un modelo retirado a otro más nuevo, y eso cambiaría el juez sin aviso.
 
-**Opcional (v2):** comparar contra un juez abierto corrido en Colab sobre las mismas 30 etiquetas.
+**Opcional (v2):** comparar contra un juez abierto corrido en Colab sobre las mismas 28 etiquetas.
 
 ### 8.3 Matriz de comparación (resultado principal del README)
 | Configuración | Fragmentado | Recuperación |
@@ -374,7 +374,7 @@ Notas para la etapa 1:
 |---|---|---|
 | Parser heurístico | Llamadas mal resueltas | Confianza por edge, tests con fixtures, documentarlo |
 | Costo de resúmenes contextuales | Una llamada LLM por unidad | Cache por hash, modelo barato, medir si vale la pena (config E vs. D) |
-| Juez LLM sesgado | Métricas infladas | Validación contra 30 etiquetas humanas, con el acuerdo y el tamaño de muestra en el README |
+| Juez LLM sesgado | Métricas infladas | Validación contra 28 etiquetas humanas, con el acuerdo y el tamaño de muestra en el README |
 | Demo pública | Gasto de API | Rate limit por IP, tope diario, o solo video |
 | Docker en Windows | Necesita virtualización activa (WSL2) | Verificar en la etapa 0 |
 
