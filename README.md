@@ -185,7 +185,7 @@ The prompt asks for a citation behind every claim, as `[file:lines]`. These are 
 
 All 43 citations are `verified` (14 by path, 29 by number), but that number alone would be misleading. It says nothing about the 4 answers without citations, and a fragment number is valid whenever that fragment was sent. It also does not say that the cited lines support the claim.
 
-**This is the reason for stage 7.** Asking for citations in the prompt is not enough, and checking them afterwards only measures the problem. Stage 7 makes them mandatory. The prompt stays unchanged until then, so that config B remains a fair baseline.
+**This is the reason for stage 7.** Asking for citations in the prompt is not enough, and checking them afterwards only measures the problem. Stage 7 makes them mandatory. The prompt was not changed after seeing this result, so config B remains a fair baseline.
 
 ### Not measured yet
 
