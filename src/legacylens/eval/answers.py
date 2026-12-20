@@ -9,7 +9,7 @@ import hashlib
 import json
 import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any, get_args
@@ -21,12 +21,23 @@ from legacylens.db.models import Repository
 from legacylens.eval.golden import Category, GoldenQuestion, resolve_targets
 from legacylens.eval.run import CONFIGS
 from legacylens.generation.ask import Generated, generate
+from legacylens.generation.citations import indexed_last_lines, verify_citations
 from legacylens.ingest.embedding import embed_queries
 from legacylens.providers.base import Embedder, LLMClient
 
 
 class AnswersError(ValueError):
-    """The saved answers cannot be continued with the current settings."""
+    """The saved answers cannot be continued, or checked again, as things are now."""
+
+
+@dataclass(frozen=True)
+class SavedFragment:
+    """A fragment as the file keeps it: where it is, without its code."""
+
+    path: str
+    start_line: int
+    end_line: int
+    kind: str
 
 
 def answer_questions(
@@ -88,6 +99,29 @@ def answer_questions(
     return path
 
 
+def verify_saved_answers(session: Session, path: Path, *, commit: str) -> None:
+    """Check the citations of the saved answers again with the current code. Nothing is
+    generated: only `citations` changes, plus `citations_commit`, the code that checked them."""
+    saved = load_answers(path)
+    repo_ids = {name: id_ for id_, name in session.execute(select(Repository.id, Repository.name))}
+    missing = sorted({a["repo"] for a in saved["answers"]} - repo_ids.keys())
+    if missing:
+        raise AnswersError(f"not indexed: {', '.join(missing)}")
+    last_lines = {
+        repo: indexed_last_lines(session, repo_ids[repo])
+        for repo in {a["repo"] for a in saved["answers"]}
+    }
+    for answer in saved["answers"]:
+        fragments = [
+            SavedFragment(c["path"], c["start_line"], c["end_line"], c["kind"])
+            for c in answer["chunks"]
+        ]
+        citations = verify_citations(answer["answer"], fragments, last_lines[answer["repo"]])
+        answer["citations"] = [asdict(c) for c in citations]
+    answers = saved.pop("answers")
+    _write(path, {**saved, "citations_commit": commit, "answers": answers})
+
+
 def load_answers(path: Path) -> dict[str, Any]:
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
@@ -110,6 +144,8 @@ def answer_table(config: str, summary: Mapping[str, Any]) -> str:
         "Config",
         "Questions",
         "n",
+        "Cites as asked",
+        "Only by number",
         "No citations",
         "Citations",
         "Verified",
@@ -124,6 +160,8 @@ def answer_table(config: str, summary: Mapping[str, Any]) -> str:
             config,
             label,
             str(row["answers"]),
+            _percent(row["cited_in_format"]),
+            _percent(row["cited_by_number_only"]),
             _percent(row["without_citations"]),
             str(row["citations"]),
             *(_percent(row[status]) for status in ("verified", "not_in_context", "invalid")),
@@ -177,6 +215,7 @@ def _write(path: Path, data: Mapping[str, Any]) -> None:
 
 def _summary(answers: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     citations = [c for a in answers for c in a["citations"]]
+    styles = [{c["cited_by"] for c in a["citations"]} for a in answers]
     latencies = sorted(a["timings_ms"]["total"] for a in answers)
 
     def share(count: int, total: int) -> float | None:
@@ -184,7 +223,11 @@ def _summary(answers: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
     return {
         "answers": len(answers),
-        "without_citations": share(sum(not a["citations"] for a in answers), len(answers)),
+        # How each answer cites: these three add up to 1.
+        "cited_in_format": share(sum("path" in s for s in styles), len(answers)),
+        "cited_by_number_only": share(sum(s == {"fragment_number"} for s in styles), len(answers)),
+        "without_citations": share(sum(not s for s in styles), len(answers)),
+        # How good the citations are, whatever their format.
         "citations": len(citations),
         **{
             status: share(sum(c["status"] == status for c in citations), len(citations))

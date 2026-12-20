@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from legacylens.config import get_settings
 from legacylens.db.session import get_engine
 from legacylens.generation.ask import RepositoryNotFoundError, ask
-from legacylens.generation.citations import CitationStatus
+from legacylens.generation.citations import CitationStatus, CitedBy
 from legacylens.providers.base import Embedder, LLMClient, ProviderError
 from legacylens.providers.factory import embedding_pricing, get_embedder, get_llm, llm_pricing
 from legacylens.retrieval.vector import NoEmbeddingsError
@@ -50,6 +50,7 @@ class CitationOut(BaseModel):
     end_line: int | None
     status: CitationStatus
     normalized: bool
+    cited_by: CitedBy
 
 
 class ChunkOut(BaseModel):

@@ -1,5 +1,5 @@
 """CLI: python -m legacylens.eval find REPO TEXT | validate | run --config A B [--final]
-| answer --config B"""
+| answer --config B | verify FILE"""
 
 import argparse
 import subprocess
@@ -17,6 +17,7 @@ from legacylens.eval.answers import (
     answer_table,
     load_answers,
     summarize_answers,
+    verify_saved_answers,
 )
 from legacylens.eval.golden import GoldenError, find_units, load_golden, resolve_targets
 from legacylens.eval.run import CONFIGS, evaluate_retrieval, markdown_table, write_result
@@ -54,6 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     answer_cmd.add_argument("--config", nargs="+", choices=sorted(CONFIGS), required=True)
     answer_cmd.add_argument("--output", type=Path, default=DEFAULT_ANSWERS)
+    verify_cmd = commands.add_parser(
+        "verify", help="check the citations of saved answers again, without generating anything"
+    )
+    verify_cmd.add_argument("file", type=Path)
     find = commands.add_parser("find", help="look up unit ids by file or procedure name")
     find.add_argument("repo")
     find.add_argument("text")
@@ -67,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "answer":
         return answer(DEFAULT_GOLDEN, args.config, args.output)
+
+    if args.command == "verify":
+        return verify(args.file)
 
     final = args.command == "run" and args.final
     golden: Path = args.golden or (HELDOUT if final else DEFAULT_GOLDEN)
@@ -156,6 +164,27 @@ def answer(golden: Path, configs: list[str], output: Path) -> int:
     except ProviderError as exc:
         print(f"{type(exc).__name__}: {exc}\nAnswers so far are saved: run again to resume.")
         return 1
+    return 0
+
+
+def verify(file: Path) -> int:
+    """Recompute the citations of saved answers; their text is left as it is."""
+    if not file.is_file():
+        print(f"No such file: {file}")
+        return 1
+    if _git("status", "--porcelain", "--", "src", "uv.lock"):
+        print("There are uncommitted changes in src or uv.lock: commit them first, so that the")
+        print("commit saved with the citations is the code that checked them.")
+        return 1
+    try:
+        with Session(get_engine()) as session:
+            verify_saved_answers(session, file, commit=_git("rev-parse", "HEAD"))
+    except AnswersError as exc:
+        print(f"{type(exc).__name__}: {exc}")
+        return 1
+    saved = load_answers(file)
+    print(f"Saved {file}\n")
+    print(answer_table(saved["config"]["name"], summarize_answers(saved["answers"])))
     return 0
 
 

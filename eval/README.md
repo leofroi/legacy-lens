@@ -30,6 +30,7 @@ uv run python -m legacylens.eval run --config A B --final    # once, at the end:
 
 ```bash
 uv run python -m legacylens.eval answer --config B           # answer with the local model
+uv run python -m legacylens.eval verify eval/answers/2026-12-19_B.json  # check its citations again
 ```
 
 Answers the development questions the same way `POST /ask` does and saves them to
@@ -40,10 +41,19 @@ after each answer: if it stops, run it again to resume. A finished file is never
 Fragments are stored by location and SHA-256, without their code, which belongs to the sample
 repositories.
 
-The table it prints reports, per category, the share of answers that cite nothing, the share of
-citations that are `verified`, `not_in_context` or `invalid`
-([docs/DESIGN.md §7](../docs/DESIGN.md)), and the p50 and p95 latency. Read the verified share
-together with the answers that cite nothing.
+`verify` recomputes the citations from the saved text and fragments, for when the citation check
+changes. It generates nothing and leaves the answers as they are. The file keeps both commits:
+`code_commit` wrote the answers and `citations_commit` checked their citations.
+
+Both commands print a table, overall and per category, with two separate things:
+
+- **How each answer cites** (adds up to 100%): in the requested format, `[file:lines]`; only by
+  fragment number, such as `[1]`; or not at all.
+- **How good the citations are**, whatever their format: the share that is `verified`,
+  `not_in_context` or `invalid` ([docs/DESIGN.md §7](../docs/DESIGN.md)). A fragment number is
+  `verified` whenever that fragment was sent, so it proves less than a path with lines.
+
+The table also has the p50 and p95 latency.
 
 ## Writing questions
 

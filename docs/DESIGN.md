@@ -243,7 +243,9 @@ Cada etapa es configurable por flag, para poder correr la matriz de evaluación.
 - **Verificación de citas (desde la etapa 3):** después de generar, se comprueba con código cada cita contra el índice y contra los fragmentos enviados al modelo. `/ask` devuelve el resultado junto a la respuesta, sin cambiarla ni rechazarla (eso es de la etapa 7). Cada cita lleva un `status`:
   - `verified`: todas las líneas citadas se le enviaron al modelo, en uno o más fragmentos.
   - `not_in_context`: el archivo y las líneas existen, pero no se enviaron completas.
-  - `invalid`: la ruta no existe o es ambigua, o las líneas no existen en el archivo.
+  - `invalid`: la ruta no existe o es ambigua, las líneas no existen en el archivo, o no se envió ningún fragmento con ese número.
+  - `cited_by` dice cómo citó el modelo: `path` es el formato pedido (`[archivo:inicio-fin]`) y `fragment_number` es la posición del fragmento en el prompt (`[1]`, `[1, 3]`, `[2-5]`, una cita por fragmento). En el segundo caso se completan la ruta y las líneas con las del fragmento. Si el modelo agrega líneas (`[1:576-598]`), se conservan las suyas y se verifican como cualquier otra. Un número pegado a un nombre (`rs[0]`) es código, no una cita.
+  - Una cita por número sin líneas es `verified` siempre que el fragmento exista: dice menos que una por ruta, que además puede equivocarse en el archivo o en las líneas. Por eso las métricas separan los dos formatos (§8.4).
   - Una ruta acortada que coincide con un solo archivo del índice se completa y se marca `normalized: true`. Es un campo aparte del estado porque una cita puede estar acortada y, además, verificada o fuera de contexto. Se comparan carpetas completas, sin distinguir mayúsculas ni `\` de `/`; una coincidencia exacta tiene prioridad.
   - Una cita sin líneas (`[archivo.asp]`) solo afirma el archivo: es `verified` si se envió cualquier fragmento suyo. Las líneas quedan en `null`, lo que muestra que es menos precisa.
   - Un `file_summary` abarca todo el archivo pero solo contiene una descripción: no verifica citas a líneas de código, salvo la de su propio encabezado.
@@ -311,7 +313,9 @@ Las respuestas se generan una sola vez y se guardan; el juez y las etiquetas hum
 - **El encabezado** guarda la config, el modelo, los límites de tokens y el commit del código. Por eso no corre con cambios sin commitear en `src/`, y ese commit no se reescribe después.
 - **Se guarda después de cada respuesta:** si se corta, el mismo comando sigue donde quedó, solo con la misma configuración. Un archivo completo no se regenera.
 - **Los fragmentos se guardan por ubicación y hash, no con su contenido:** el código es de los repos de ejemplo, con su propia licencia. El juez lo lee del índice y tiene que verificar el hash.
-- **Métricas:** % de citas en cada estado (§7), % de respuestas sin citas y latencia p50/p95. El % de citas válidas va siempre con el de respuestas sin citas: un modelo que casi no cita podría tener 100% de citas válidas.
+- **Métricas por respuesta:** % que cita en el formato pedido (al menos una cita por ruta), % que cita solo por número de fragmento y % sin citas. Suman 100%.
+- **Métricas por cita, aparte:** % en cada estado (§7), sin importar el formato. Va siempre con las anteriores: un modelo que casi no cita podría tener 100% de citas válidas. También se informa la latencia p50/p95.
+- **Volver a verificar sin regenerar:** si cambia el verificador, `python -m legacylens.eval verify <archivo>` recalcula las citas a partir del texto y los fragmentos guardados. No cambia el texto ni el resto del archivo, y guarda en `citations_commit` el commit del código que verificó; `code_commit` sigue siendo el que generó las respuestas.
 
 ## 9. API (borrador)
 

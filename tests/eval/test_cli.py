@@ -95,3 +95,21 @@ def test_answer_needs_committed_code(
 
     assert cli.main(["answer", "--config", "B"]) == 1
     assert "uncommitted" in capsys.readouterr().out
+
+
+def test_verify_needs_committed_code(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The saved commit must be the code that checked the citations.
+    monkeypatch.setattr(cli, "_git", lambda *args: " M src/legacylens/generation/citations.py")
+    saved = workdir / "answers.json"
+    saved.write_text("{}", encoding="utf-8")
+
+    assert cli.main(["verify", str(saved)]) == 1
+    assert "uncommitted" in capsys.readouterr().out
+    assert saved.read_text(encoding="utf-8") == "{}"
+
+
+def test_verify_reports_a_missing_file(workdir: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["verify", "nope.json"]) == 1
+    assert "No such file" in capsys.readouterr().out

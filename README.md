@@ -184,7 +184,7 @@ Answer quality (faithfulness and correctness, scored by an LLM judge checked aga
 **Other limitations:**
 
 - **Slow local answers.** `qwen2.5-coder:7b` does not fit entirely in a 6 GB GPU: an answer takes about a minute, and the first one several minutes. `LEGACYLENS_LOCAL_LLM_TIMEOUT_S` (600 s by default) sets how long to wait.
-- **Citations are checked, not enforced.** Code labels each citation as `verified`, `not_in_context` or `invalid`, completes shortened paths when only one file matches, and flags answers that cite nothing. It does not reject or retry them. `verified` means the model was given those lines, not that they support the claim.
+- **Citations are checked, not enforced.** Code labels each citation as `verified`, `not_in_context` or `invalid`, completes shortened paths when only one file matches, resolves fragment numbers such as `[1]` to their file and lines (`cited_by: "fragment_number"`), and flags answers that cite nothing. It does not reject or retry them. `verified` means the model was given those lines, not that they support the claim.
 - **Call resolution is heuristic.** Calls are matched by name, so duplicated names and dynamic `Execute` can be resolved wrongly; each edge stores a confidence.
 - **Small evaluation set.** 6 to 7 questions per category; differences under about 0.15 in a category can be noise, as the dev vs. test comparison shows.
 - **The test set has been seen once.** Configs C to F will also be scored on it, but only by their averages; per-question test results are not used for tuning.

@@ -62,6 +62,7 @@ def test_answer_has_citations_chunks_timings_and_cost(
             "end_line": top["end_line"],
             "status": "verified",
             "normalized": False,
+            "cited_by": "path",
         }
     ]
     assert body["no_citations"] is False
@@ -120,6 +121,24 @@ def test_citations_are_verified_without_changing_the_answer(
         ("orders.asp", "invalid", False),
         (None, "invalid", False),
     ]
+
+
+def test_fragment_number_is_a_citation(
+    api: TestClient, llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        llm, "complete", lambda system, prompt: Completion("See [2].", 100, 10, "end_turn")
+    )
+
+    body = api.post("/ask", json={"question": "SaveOrder total", "repo": "shop", "k": 3}).json()
+
+    second = body["chunks"][1]
+    (citation,) = body["citations"]
+    assert citation["cited_by"] == "fragment_number"
+    assert [citation[key] for key in ("path", "start_line", "end_line")] == [
+        second[key] for key in ("path", "start_line", "end_line")
+    ]
+    assert body["no_citations"] is False
 
 
 def test_answer_without_citations_is_flagged(

@@ -46,6 +46,7 @@ def test_citation_of_a_sent_fragment_is_verified() -> None:
         end_line=30,
         status="verified",
         normalized=False,
+        cited_by="path",
     )
 
 
@@ -193,7 +194,88 @@ def test_repeated_citations_are_reported_once() -> None:
 
 
 @pytest.mark.parametrize(
-    "answer", ["It is in orders.asp.", "See fragment [1].", "Uses rs[0] and [Orders] [1, 2].", ""]
+    "answer", ["It is in orders.asp.", "Uses rs[0] and fields(1)[1].", "The [Orders] table.", ""]
 )
 def test_answer_without_citations(answer: str) -> None:
     assert verify_citations(answer, [chunk("orders.asp", 10, 30)], INDEX) == []
+
+
+THREE_FRAGMENTS = [
+    chunk("orders.asp", 10, 30),
+    chunk("Forms/frmLogin.frm", 1, 120, kind="file_summary"),
+    chunk("admin/config.asp", 5, 9),
+]
+
+
+def test_fragment_number_takes_the_location_of_that_fragment() -> None:
+    citation = verify_one("Saved in SaveOrder [3].", *THREE_FRAGMENTS)
+
+    assert citation == Citation(
+        cited_path="3",
+        path="admin/config.asp",
+        start_line=5,
+        end_line=9,
+        status="verified",
+        normalized=False,
+        cited_by="fragment_number",
+    )
+
+
+@pytest.mark.parametrize("number", ["0", "4"])
+def test_fragment_number_that_was_not_sent_is_invalid(number: str) -> None:
+    citation = verify_one(f"See [{number}].", *THREE_FRAGMENTS)
+
+    assert (citation.cited_path, citation.status) == (number, "invalid")
+    assert (citation.path, citation.start_line, citation.end_line) == (None, None, None)
+    assert citation.cited_by == "fragment_number"
+
+
+@pytest.mark.parametrize("cited", ["[1-3]", "[1, 2, 3]", "[1], [2] and [3]", "[1; 2-3]"])
+def test_several_fragment_numbers_are_one_citation_each(cited: str) -> None:
+    citations = verify_citations(cited, THREE_FRAGMENTS, INDEX)
+
+    assert [(c.cited_path, c.path, c.status) for c in citations] == [
+        ("1", "orders.asp", "verified"),
+        ("2", "Forms/frmLogin.frm", "verified"),
+        ("3", "admin/config.asp", "verified"),
+    ]
+
+
+def test_range_of_fragment_numbers_beyond_the_last_one_adds_one_invalid_citation() -> None:
+    citations = verify_citations("[3-900]", THREE_FRAGMENTS, INDEX)
+
+    assert [(c.cited_path, c.status) for c in citations] == [
+        ("3", "verified"),
+        ("3-900", "invalid"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("lines", "status"), [("12-15", "verified"), ("10-45", "not_in_context"), ("10-81", "invalid")]
+)
+def test_lines_written_after_a_fragment_number_are_checked(lines: str, status: str) -> None:
+    # The model was more specific than the fragment, so its own lines are the claim.
+    citation = verify_one(f"[1:{lines}]", *THREE_FRAGMENTS)
+
+    assert (citation.cited_path, citation.path, citation.status) == ("1", "orders.asp", status)
+    assert f"{citation.start_line}-{citation.end_line}" == lines
+    assert citation.cited_by == "fragment_number"
+
+
+def test_lines_after_a_fragment_number_that_was_not_sent_are_invalid() -> None:
+    citation = verify_one("[9:1-5]", *THREE_FRAGMENTS)
+
+    assert (citation.path, citation.status, citation.cited_by) == (
+        None,
+        "invalid",
+        "fragment_number",
+    )
+
+
+def test_number_after_a_path_is_a_line_not_a_fragment() -> None:
+    citations = verify_citations("[orders.asp:10-12, 3]", THREE_FRAGMENTS, INDEX)
+
+    assert [(c.path, c.start_line, c.cited_by) for c in citations] == [
+        ("orders.asp", 10, "path"),
+        ("orders.asp", 3, "path"),
+    ]

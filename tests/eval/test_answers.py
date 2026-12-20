@@ -5,6 +5,7 @@ import json
 import shutil
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy import func, select
@@ -17,6 +18,7 @@ from legacylens.eval.answers import (
     answer_questions,
     answer_table,
     summarize_answers,
+    verify_saved_answers,
 )
 from legacylens.eval.golden import Category, GoldenQuestion
 from legacylens.ingest.embedding import embed_repository
@@ -162,10 +164,54 @@ def test_answers_do_not_go_to_the_query_log(shop: Session, tmp_path: Path) -> No
     assert shop.scalar(select(func.count()).select_from(QueryLog)) == 0
 
 
-def saved_answer(category: str, total_ms: float, *statuses: str) -> dict[str, object]:
+def test_saved_citations_are_checked_again_without_touching_the_rest(
+    shop: Session, tmp_path: Path
+) -> None:
+    path = run(shop, tmp_path / "answers", FakeLLM())
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    for answer in saved["answers"]:  # as an older verifier would have left them
+        answer["answer"] = "It is in SaveOrder [2]."
+        answer["citations"] = []
+    path.write_text(json.dumps(saved), encoding="utf-8")
+
+    verify_saved_answers(shop, path, commit="def456")
+
+    after = json.loads(path.read_text(encoding="utf-8"))
+    for answer in after["answers"]:
+        (citation,) = answer["citations"]
+        second = answer["chunks"][1]
+        assert citation["cited_by"] == "fragment_number"
+        assert citation["status"] == "verified"
+        assert (citation["path"], citation["start_line"]) == (second["path"], second["start_line"])
+        answer["citations"] = []
+    # The answers still name the code that wrote them; the new check names its own.
+    assert after.pop("citations_commit") == "def456"
+    assert after == saved
+
+
+def test_saved_answers_of_a_missing_repository_are_not_changed(
+    shop: Session, tmp_path: Path
+) -> None:
+    path = run(shop, tmp_path / "answers", FakeLLM())
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    saved["answers"][1]["repo"] = "gone"
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    before = path.read_bytes()
+
+    with pytest.raises(AnswersError, match="gone"):
+        verify_saved_answers(shop, path, commit="def456")
+
+    assert path.read_bytes() == before
+
+
+def saved_answer(
+    category: str, total_ms: float, *statuses: str, cited_by: str = "path"
+) -> dict[str, Any]:
     return {
         "category": category,
-        "citations": [{"status": s, "normalized": s == "verified"} for s in statuses],
+        "citations": [
+            {"status": s, "normalized": s == "verified", "cited_by": cited_by} for s in statuses
+        ],
         "timings_ms": {"total": total_ms},
     }
 
@@ -181,6 +227,8 @@ def test_summary_counts_citations_and_answers_without_them() -> None:
 
     assert summary["overall"] == {
         "answers": 3,
+        "cited_in_format": 0.6667,
+        "cited_by_number_only": 0.0,
         "without_citations": 0.3333,
         "citations": 4,
         "verified": 0.5,
@@ -194,10 +242,28 @@ def test_summary_counts_citations_and_answers_without_them() -> None:
     assert summary["by_category"]["locate"]["without_citations"] == 0.5
 
 
+def test_each_answer_counts_once_by_how_it_cites() -> None:
+    by_number = saved_answer("locate", 1000, "verified", cited_by="fragment_number")
+    mixed = saved_answer("locate", 1000, "verified")
+    mixed["citations"] += by_number["citations"]
+    answers = [
+        mixed,  # it did use the requested format
+        saved_answer("locate", 1000, "verified", "invalid", cited_by="fragment_number"),
+        by_number,
+        saved_answer("locate", 1000),
+    ]
+
+    overall = summarize_answers(answers)["overall"]
+
+    assert overall["cited_in_format"] == 0.25
+    assert overall["cited_by_number_only"] == 0.5
+    assert overall["without_citations"] == 0.25
+
+
 def test_shares_are_empty_when_nothing_is_cited() -> None:
     summary = summarize_answers([saved_answer("locate", 1000)])
 
     assert summary["overall"]["citations"] == 0
     assert summary["overall"]["verified"] is None
     table = answer_table("B", summary)
-    assert table.splitlines()[2] == "| B | all | 1 | 100% | 0 | – | – | – | 1 s | 1 s |"
+    assert table.splitlines()[2] == "| B | all | 1 | 0% | 0% | 100% | 0 | – | – | – | 1 s | 1 s |"
