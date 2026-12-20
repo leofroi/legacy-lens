@@ -10,6 +10,7 @@
     "embedding_model": "voyage-code-3",
     "code_commit": "c6cfbc21b1d82209a28c6dd14a23f3afd182c4b7"
   },
+  "citations_commit": "a5d23caf90dd813f74520eeefcc3e3bf191f02c4",
   "answers": [
     {
       "id": "locate-01",
@@ -24,7 +25,8 @@
           "start_line": 92,
           "end_line": 115,
           "status": "verified",
-          "normalized": true
+          "normalized": true,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -122,11 +124,12 @@
       "citations": [
         {
           "cited_path": "1",
-          "path": null,
+          "path": "inc_func_common.asp",
           "start_line": 576,
           "end_line": 598,
-          "status": "invalid",
-          "normalized": false
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
         }
       ],
       "chunks": [
@@ -212,7 +215,17 @@
       "category": "locate",
       "question": "Where does the app check that there is enough stock before items leave the warehouse?",
       "answer": "The app checks that there is enough stock before items leave the warehouse in the `cek_valid_stok` procedure [1]. This procedure iterates through the items in a `ListView` and checks the stock for each item. If the stock is insufficient, it displays a message and sets the function to return `False`.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Modules/model.bas",
+          "start_line": 12,
+          "end_line": 32,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -305,7 +318,35 @@
       "category": "explain",
       "question": "How does the app protect its SQL queries against injection?",
       "answer": "The app uses a function called `AntiSQLi` to protect its SQL queries against injection. This function replaces potentially harmful characters in the input string with their escaped versions. Here's how it works:\n\n1. The `AntiSQLi` function is defined in `Modules/ModulUmum.bas` [1].\n2. It replaces backslashes (`\\`) with double backslashes (`\\\\`).\n3. It replaces single quotes (`'`) with escaped single quotes (`\\'`).\n4. It removes semicolons (`;`).\n5. It removes double hyphens (`--`), which are often used in SQL comments.\n\nThe `AntiSQLiWithQuotes` function [2] is used to further wrap the sanitized string in single quotes, which is a common practice to ensure the string is treated as a literal value in SQL queries.\n\nIn the `cmdSave_Click` event of `FrmUser.frm` [3], the `AntiSQLi` function is used to sanitize the input values before they are inserted into the database. This ensures that any malicious SQL code in the input is neutralized.\n\nHere is the relevant code snippet from `FrmUser.frm` [3]:\n```vb\nnilaiValue(1) = modulGencil.AntiSQLi(TxtNama)\nnilaiValue(2) = modulGencil.AntiSQLi(txtPass)\nnilaiValue(3) = modulGencil.AntiSQLi(IIf(LCase(cboLevel.Text) = \"admin\", \"1\", \"0\"))\n```\n\nBy using the `AntiSQLi` function, the app helps prevent SQL injection attacks by ensuring that user inputs are treated as literal data rather than executable code.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Modules/ModulUmum.bas",
+          "start_line": 178,
+          "end_line": 185,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "2",
+          "path": "Modules/ModulUmum.bas",
+          "start_line": 187,
+          "end_line": 192,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "3",
+          "path": "Forms/FrmUser.frm",
+          "start_line": 794,
+          "end_line": 813,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -405,7 +446,8 @@
           "start_line": 203,
           "end_line": 259,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -659,7 +701,26 @@
       "category": "impact",
       "question": "If I change how subscription e-mails are sent, which posting flows are affected?",
       "answer": "Changing how subscription e-mails are sent would affect the posting flows where notifications are sent to subscribers. Specifically, it would impact the `ProcessSubscriptions` procedure in `inc_subscription.asp` [1] and the `SendHigherLevelMsg` procedure in `pop_subscription.asp` [4]. These procedures handle the logic for sending e-mails to subscribers based on their subscription settings.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "inc_subscription.asp",
+          "start_line": 170,
+          "end_line": 195,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "4",
+          "path": "pop_subscription.asp",
+          "start_line": 1,
+          "end_line": 266,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -734,7 +795,26 @@
       "category": "impact",
       "question": "What would break if the generic function that reads a single value from a table changed its behaviour when no row is found?",
       "answer": "If the generic function that reads a single value from a table, `getValues`, were to change its behavior when no row is found, it could break any code that relies on it to return a default value or handle the absence of data gracefully.\n\nSpecifically, in the `get_parfum_stok` and `get_botol_stok` procedures [2] and [3], the function `getValues` is used to retrieve the `parfum_stok` and `botol_stok` values, respectively. If `getValues` were to change its behavior when no row is found, it might return `Null` or an empty string instead of `0`. This could lead to type conversion errors or incorrect logic in the calling procedures.\n\nFor example, in `get_parfum_stok` [2], the line `get_parfum_stok = CDbl(stok)` would fail if `stok` were `Null` or an empty string, as `CDbl` cannot convert these values to a double.\n\nSimilarly, in `get_botol_stok` [3], the line `get_botol_stok = CDbl(stok)` would also fail for the same reason.\n\nTherefore, any code that depends on `getValues` to return a default value of `0` when no row is found would need to be updated to handle the new behavior of `getValues`.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "2",
+          "path": "Modules/model.bas",
+          "start_line": 80,
+          "end_line": 91,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "3",
+          "path": "Modules/model.bas",
+          "start_line": 93,
+          "end_line": 104,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -827,7 +907,17 @@
       "category": "data",
       "question": "Which code changes a member's post count (M_POSTS)?",
       "answer": "The code that changes a member's post count (M_POSTS) is found in the `doUCount` procedure in `inc_func_count.asp` [1]. This procedure updates the `M_POSTS` field in the `MEMBERS` table by incrementing it by 1 when a new post is made by a member.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "inc_func_count.asp",
+          "start_line": 56,
+          "end_line": 73,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -920,7 +1010,17 @@
       "category": "data",
       "question": "Which code writes to the table that links perfumes with their categories?",
       "answer": "The code that writes to the table linking perfumes with their categories is found in the `cmdSave_Click` event handler in `FrmParfum.frm` [1] and involves the following steps:\n\n1. It retrieves the last ID for the `parfum` table using `get_last_id(namaTabel, \"parfum_id\")`.\n2. It constructs an array `parfum_kategori` with three elements:\n   - `parfum_kategori(0)` is set to \"null\".\n   - `parfum_kategori(1)` is set to the last ID retrieved.\n   - `parfum_kategori(2)` is set to the category name from `LvKategori`.\n3. It calls `modulGencil.saveData(\"parfum_kategori\", parfum_kategori)` to save the category link to the database.\n\nThis process is repeated for each category in `LvKategori` that is not empty. If any category fails to save, it increments `iFail` and displays a message indicating how many categories failed to save.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Forms/FrmParfum.frm",
+          "start_line": 1005,
+          "end_line": 1057,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1020,7 +1120,8 @@
           "start_line": 130,
           "end_line": 266,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -1113,7 +1214,8 @@
           "start_line": 40,
           "end_line": 161,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -1188,7 +1290,8 @@
           "start_line": 861,
           "end_line": 874,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -1283,7 +1386,26 @@
       "category": "locate",
       "question": "Where is the report of damaged items printed?",
       "answer": "The report of damaged items is not directly printed in the provided code fragments. The code focuses on displaying data in a ListView control and does not include any functionality for printing reports. The `cmdCetak_Click` event handler in `FrmLaporan.frm` [4] handles printing reports for different categories, but it does not include a category for damaged items. The `show_kecelakaan` procedure in `model.bas` [5] is responsible for displaying data related to accidents, but it does not handle printing. Therefore, based on the provided code, there is no evidence of a report for damaged items being printed.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "4",
+          "path": "Forms/FrmLaporan.frm",
+          "start_line": 135,
+          "end_line": 184,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "5",
+          "path": "Modules/model.bas",
+          "start_line": 287,
+          "end_line": 334,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1376,7 +1498,80 @@
       "category": "locate",
       "question": "Where does the app open its database connection?",
       "answer": "The app opens its database connection in the `Koneksi` subroutine, which is located in `Modules/ModulUmum.bas` [1]. This subroutine is called from the `Form_Load` event of multiple forms, including `FrmMasuk.frm`, `FrmParfum.frm`, `FrmSupplier.frm`, `FrmBotol.frm`, `frmLogin.frm`, and `FrmUser.frm` [2-7]. Additionally, it is called from `FrmKecelakaan.frm` [8].",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Modules/ModulUmum.bas",
+          "start_line": 43,
+          "end_line": 75,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "2",
+          "path": "Forms/FrmMasuk.frm",
+          "start_line": 465,
+          "end_line": 473,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "3",
+          "path": "Forms/FrmParfum.frm",
+          "start_line": 801,
+          "end_line": 809,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "4",
+          "path": "Forms/FrmSupplier.frm",
+          "start_line": 590,
+          "end_line": 598,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "5",
+          "path": "Forms/FrmBotol.frm",
+          "start_line": 613,
+          "end_line": 621,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "6",
+          "path": "Forms/frmLogin.frm",
+          "start_line": 117,
+          "end_line": 120,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "7",
+          "path": "Forms/FrmUser.frm",
+          "start_line": 593,
+          "end_line": 601,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "8",
+          "path": "Forms/FrmKecelakaan.frm",
+          "start_line": 727,
+          "end_line": 736,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1469,7 +1664,17 @@
       "category": "explain",
       "question": "How does the forum choose the rank title shown under a member's name?",
       "answer": "The forum determines the rank title shown under a member's name based on the member's posts and the configured rank levels. The rank title is determined by the `getMember_Level` function in `inc_func_member.asp` [1]. This function checks the number of posts against predefined thresholds (`intRankLevel1`, `intRankLevel2`, etc.) and appends the corresponding rank title (`strRankLevel0`, `strRankLevel1`, etc.) to the `Member_Level` variable. If the member's title is not empty, it is used; otherwise, the function constructs the rank title based on the member's posts and the configured rank levels.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "inc_func_member.asp",
+          "start_line": 59,
+          "end_line": 84,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1526,7 +1731,17 @@
       "category": "explain",
       "question": "Which members can be locked out of the forum, and by whom?",
       "answer": "Only Administrators can lock out other members, including other Administrators. This is determined by the `chkCanLock` function in `pop_lock.asp` [1]. The function checks if the member being locked is an Administrator and if the locking member is not the Administrator. If both conditions are met, the lock operation is not allowed.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "pop_lock.asp",
+          "start_line": 329,
+          "end_line": 362,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1601,7 +1816,44 @@
       "category": "explain",
       "question": "How does the inventory report work out how much stock came in, went out and was damaged in a period?",
       "answer": "The inventory report calculates stock movements by calling three procedures: `get_sirkulasi_total`, `get_output_total`, and `get_kecelakaan_total`. These procedures are called within the `lv_inventory` procedure [1], which iterates over each item in a ListView and updates its subitems with the results of these procedures.\n\n- `get_sirkulasi_total` [3] calculates the total stock received (both clean and dirty) within a specified date range.\n- `get_output_total` [2] calculates the total stock output (or sold) within a specified date range.\n- `get_kecelakaan_total` [4] calculates the total stock damaged within a specified date range.\n\nThese calculations are based on the item type (parfum or botol) and the date range provided. The results are then displayed in the ListView, showing the total stock movements for each item.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Modules/model.bas",
+          "start_line": 127,
+          "end_line": 136,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "3",
+          "path": "Modules/model.bas",
+          "start_line": 155,
+          "end_line": 171,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "2",
+          "path": "Modules/model.bas",
+          "start_line": 189,
+          "end_line": 205,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        },
+        {
+          "cited_path": "4",
+          "path": "Modules/model.bas",
+          "start_line": 173,
+          "end_line": 187,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1694,7 +1946,17 @@
       "category": "explain",
       "question": "What can a user who is not an admin not do, and how is that enforced?",
       "answer": "A user who is not an admin cannot access the `mn_master_data` menu item. This is enforced in the `hakAkses` procedure in `FrmUtama.frm` [1]:\n\n```vb\nPrivate Sub hakAkses()\n    If usrLevel = 0 Then\n        mn_master_data.Visible = False\n    End If\nEnd Sub\n```\n\nHere, if `usrLevel` is 0 (indicating a non-admin user), the `mn_master_data` menu item is set to be invisible.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Forms/FrmUtama.frm",
+          "start_line": 149,
+          "end_line": 153,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -1878,7 +2140,8 @@
           "start_line": 1427,
           "end_line": 1447,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -1980,7 +2243,8 @@
           "start_line": 1005,
           "end_line": 1057,
           "status": "verified",
-          "normalized": true
+          "normalized": true,
+          "cited_by": "path"
         },
         {
           "cited_path": "FrmOutput.frm",
@@ -1988,7 +2252,8 @@
           "start_line": 907,
           "end_line": 1005,
           "status": "verified",
-          "normalized": true
+          "normalized": true,
+          "cited_by": "path"
         },
         {
           "cited_path": "FrmUser.frm",
@@ -1996,7 +2261,8 @@
           "start_line": 794,
           "end_line": 813,
           "status": "verified",
-          "normalized": true
+          "normalized": true,
+          "cited_by": "path"
         },
         {
           "cited_path": "FrmSupplier.frm",
@@ -2004,7 +2270,8 @@
           "start_line": 787,
           "end_line": 802,
           "status": "verified",
-          "normalized": true
+          "normalized": true,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -2099,7 +2366,17 @@
       "category": "impact",
       "question": "What happens to the perfumes of a category when the category is deleted?",
       "answer": "When a category is deleted, the perfumes associated with that category are not deleted. Instead, the category is removed from the perfumes' category list. This is handled in the `hapus_unset_kategori` procedure in `model.bas` [1]. The procedure checks if there are any perfumes associated with the category being deleted. If there are, it updates the perfumes' category list to remove the deleted category.",
-      "citations": [],
+      "citations": [
+        {
+          "cited_path": "1",
+          "path": "Modules/model.bas",
+          "start_line": 349,
+          "end_line": 381,
+          "status": "verified",
+          "normalized": false,
+          "cited_by": "fragment_number"
+        }
+      ],
       "chunks": [
         {
           "source": "unit",
@@ -2199,7 +2476,8 @@
           "start_line": 1899,
           "end_line": 1902,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         },
         {
           "cited_path": "post_info.asp",
@@ -2207,7 +2485,8 @@
           "start_line": 1881,
           "end_line": 1897,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -2393,7 +2672,8 @@
           "start_line": 460,
           "end_line": 480,
           "status": "verified",
-          "normalized": false
+          "normalized": false,
+          "cited_by": "path"
         }
       ],
       "chunks": [
@@ -2495,7 +2775,8 @@
           "start_line": 1,
           "end_line": 628,
           "status": "verified",
-          "normalized": true
+          "normalized": true,
+          "cited_by": "path"
         }
       ],
       "chunks": [
