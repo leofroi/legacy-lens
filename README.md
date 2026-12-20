@@ -169,7 +169,27 @@ Config B by category, dev vs. test:
 
 **What holds and what does not.** On the test set, B keeps its lead in hit rate@5 (0.92 vs. 0.88) but not in Recall@5, where A is ahead (0.67 vs. 0.63). The clear win of B on "explain" questions in development (0.93 vs. 0.57) shrinks on the test set (0.62 vs. 0.44). With 6 to 7 questions per category these gaps are within noise, so v1 does not show that chunking by code unit retrieves better than fixed windows overall. B stays the default because it gives the model whole procedures with their names, and hybrid search and graph expansion build on units, not windows.
 
-Answer quality (faithfulness and correctness, scored by an LLM judge checked against 30 hand-labeled answers) is not measured yet.
+### Do the answers cite their sources?
+
+The prompt asks for a citation behind every claim, as `[file:lines]`. These are the 28 development questions answered once with config B and `qwen2.5-coder:7b` (top 8 fragments), with every citation checked by code. The answers are saved in [eval/answers/2026-12-19_B.json](eval/answers/2026-12-19_B.json).
+
+| Category | n | Cites as asked | Only by fragment number | No citations |
+|---|---|---|---|---|
+| locate | 7 | 43% | 57% | 0% |
+| explain | 7 | 14% | 71% | 14% |
+| impact | 7 | 29% | 43% | 29% |
+| data | 7 | 57% | 29% | 14% |
+| **all** | **28** | **36%** | **50%** | **14%** |
+
+**The model ignores the requested format more often than it follows it.** Only 10 of the 28 answers cite a file and its lines. Another 14 cite only the number of a fragment, such as `[1]`, and 4 cite nothing.
+
+All 43 citations are `verified` (14 by path, 29 by number), but that number alone would be misleading. It says nothing about the 4 answers without citations, and a fragment number is valid whenever that fragment was sent. It also does not say that the cited lines support the claim.
+
+**This is the reason for stage 7.** Asking for citations in the prompt is not enough, and checking them afterwards only measures the problem. Stage 7 makes them mandatory. The prompt stays unchanged until then, so that config B remains a fair baseline.
+
+### Not measured yet
+
+Answer quality (faithfulness and correctness, scored by an LLM judge checked against 30 hand-labeled answers).
 
 ## Limitations
 
@@ -184,7 +204,7 @@ Answer quality (faithfulness and correctness, scored by an LLM judge checked aga
 **Other limitations:**
 
 - **Slow local answers.** `qwen2.5-coder:7b` does not fit entirely in a 6 GB GPU: an answer takes about a minute, and the first one several minutes. `LEGACYLENS_LOCAL_LLM_TIMEOUT_S` (600 s by default) sets how long to wait.
-- **Citations are checked, not enforced.** Code labels each citation as `verified`, `not_in_context` or `invalid`, completes shortened paths when only one file matches, resolves fragment numbers such as `[1]` to their file and lines (`cited_by: "fragment_number"`), and flags answers that cite nothing. It does not reject or retry them. `verified` means the model was given those lines, not that they support the claim.
+- **Citations are checked, not enforced.** Only 36% of the answers cite in the requested format ([results](#do-the-answers-cite-their-sources)). Code labels each citation as `verified`, `not_in_context` or `invalid`, completes shortened paths when only one file matches, resolves fragment numbers such as `[1]` to their file and lines (`cited_by: "fragment_number"`), and flags answers that cite nothing. It does not reject or retry them. `verified` means the model was given those lines, not that they support the claim.
 - **Call resolution is heuristic.** Calls are matched by name, so duplicated names and dynamic `Execute` can be resolved wrongly; each edge stores a confidence.
 - **Small evaluation set.** 6 to 7 questions per category; differences under about 0.15 in a category can be noise, as the dev vs. test comparison shows.
 - **The test set has been seen once.** Configs C to F will also be scored on it, but only by their averages; per-question test results are not used for tuning.
@@ -196,7 +216,7 @@ Answer quality (faithfulness and correctness, scored by an LLM judge checked aga
 | 4 | Hybrid search: full-text + trigram on identifiers, fused with RRF | C |
 | 5 | Reranking | D |
 | 6 | Contextual summaries per unit, then 1-hop graph expansion | E, F |
-| 7 | Mandatory, verified citations and a "no evidence found" threshold | |
+| 7 | Mandatory, verified citations ([why](#do-the-answers-cite-their-sources)) and a "no evidence found" threshold | |
 | 8 | `POST /modernize`: a Python/FastAPI version of a function with tests, assumptions and risks | |
 | 9 | Web UI, architecture diagram and demo video | |
 
